@@ -1,7 +1,7 @@
 # OctoRig Studio
 
-Local tools for preparing 3D character rigs, creating editable body and facial
-animation, and inspecting the result. OctoRig combines an adapted UniRig source
+Local tools for reconstructing a static mesh from an image, preparing a rig,
+creating editable animation and inspecting the result. OctoRig combines an adapted UniRig source
 snapshot with Blender scripts and a local GLB viewer. It does not require an
 OctoRig account, and no project models or model checkpoints are bundled.
 
@@ -52,6 +52,9 @@ lip-sync from audio, or guarantee good deformation and ground contacts.
 
 ## What is included
 
+- [Image to mesh](docs/FROM_IMAGE.md) (experimental): generate a static GLB
+  locally with TripoSR (vertex colours) or TripoSG (geometry). Check the
+  silhouette in the viewer before rigging. Each engine is optional.
 - Rigging in stages: prepare a static GLB, predict a skeleton using UniRig,
   review it, then infer skin weights. This requires a separately installed ML
   environment and checkpoints.

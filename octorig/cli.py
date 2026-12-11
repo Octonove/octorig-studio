@@ -15,6 +15,8 @@ def main(argv=None):
     sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('inspect',help='Validate GLB structure, weights and clips');q.add_argument('asset');q.add_argument('--out')
     q=sub.add_parser('doctor',help='Check Blender, CUDA, software and hashes');q.add_argument('--runtime',required=True);q.add_argument('--out')
+    q=sub.add_parser('from-image',help='Generate a static GLB locally with TripoSR or TripoSG')
+    for name in ('runtime','input','job'):q.add_argument('--'+name,required=True)
     q=sub.add_parser('infer',help='Run UniRig inference in stages');ph=q.add_subparsers(dest='phase',required=True)
     z=ph.add_parser('skeleton');z.add_argument('--runtime',required=True);z.add_argument('--input',required=True);z.add_argument('--job',required=True);z.add_argument('--seed',type=int,default=123);z.add_argument('--height',type=float,default=3.);z.add_argument('--rotate-z',type=float,default=0.)
     z=ph.add_parser('approve');z.add_argument('--job',required=True);z.add_argument('--sha256',required=True)
@@ -33,6 +35,9 @@ def main(argv=None):
         if a.command=='doctor':
             from .unirig import doctor
             result=doctor(a.runtime)
+        elif a.command=='from-image':
+            from .from_image import from_image
+            result=from_image(a.runtime,a.input,a.job)
         elif a.command=='infer':
             from .unirig import infer_skeleton,infer_skin
             if a.phase=='skeleton':result=infer_skeleton(a.runtime,a.input,a.job,a.seed,a.height,a.rotate_z)
