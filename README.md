@@ -19,8 +19,30 @@ been adapted into OctoRig's configurable body and facial tools. Character
 modeling, materials, lighting and rendering were separate steps; these clips
 are not the result of a one-click animation tool.
 
-The clips are for demonstration; the character model and textures are not
-included. See [MEDIA_LICENSE.md](MEDIA_LICENSE.md) for media terms.
+### Two characters from Brawliseum
+
+[![Ayame turns with a fan on the left as Balam leaps and lands on the right](docs/media/brawliseum-motion.gif)](https://invokard.com/tools/octorig)
+
+Watch Ayame's wrists as she sweeps her fan, then Balam's knees as he lands.
+[Watch the full comparison with the orc and sound](https://invokard.com/tools/octorig).
+
+The rigs and choreography come from Brawliseum. We used **OctoRig** to inspect
+each character's mesh, skeleton, skin weights and embedded animation clips.
+Here is what `python -m octorig inspect` reported for each GLB.
+
+| Character | Vertices | Triangles | Bones | Clips in file | Validation |
+|:--|--:|--:|--:|--:|:--|
+| Ayame | 21,270 | 15,593 | 51 | 27 | Passed |
+| Balam | 22,207 | 17,042 | 51 | 27 | Passed |
+
+For this check we decoded the Meshopt geometry and converted WebP textures
+to PNG in temporary, self-contained GLBs. The game adds movement at runtime.
+The inspector checks the file. To judge timing and foot contact, play the
+clip at normal speed.
+
+[Run the same check on the included Wave sample](#install-the-python-tools).
+The three character previews are covered by [the media terms](MEDIA_LICENSE.md).
+Their models, textures and game code stay private.
 
 **Early development:** the Blender authoring and retargeting tools have been
 tested with synthetic rigs and need real-character artistic review. Rigs differ in topology, orientation,
