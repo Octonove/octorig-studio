@@ -1,12 +1,23 @@
 # Transfer an animation between rigs
 
-The experimental retarget script transfers existing FK animation from a source
-GLB to a target GLB. It uses a user-supplied mapping rather than assuming a
-particular bone naming convention. This is a starting point for editing; it
-does not generate a performance or automatically fix ground and hand contacts.
+## Identical skeletons
 
-**Status:** Python validation tests and an end-to-end transfer between two
-synthetic rigs passed in Blender 5.2.2. Check real-character results on a copy.
+```console
+python -m octorig retarget --blender "BLENDER" --source actor.glb --target hero.glb --same-rig run idle --output jobs/hero-transfer
+```
+
+Use the exact source clip names. Both characters need one armature, the same
+joint names, hierarchy and rest matrices. The tool samples at 120 fps to
+preserve common 24 and 30 fps timings and copies joint translations as well
+as rotations. The output is a new copy. Check contact and deformation.
+
+Verified with two 51-bone Brawliseum characters in Blender 5.2.2. Running and
+idle durations matched. Tests also cover rejection of different rest poses.
+
+## Mapped skeletons
+
+For compatible rigs with different proportions, use `--mapping` and review
+the transferred motion in Blender. Ground and hand contacts can need edits.
 
 ## Requirements
 

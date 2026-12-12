@@ -84,6 +84,31 @@ may have multiple pushes; their offsets are summed. Each frame is an integer,
 strictly increasing, and missing expression values default to zero. Animation
 speed comes from the Blender scene's existing frame rate.
 
+## Animate a configured jaw from sound or timing data
+
+```console
+python -m octorig face --blender "BLENDER" --input bust.blend --config face.json --voice take.wav --output jobs/talking.blend
+```
+
+Use a new file and your existing facial setup. Add `"voice": {"rest": 0, "open": 12}`
+to the top level of the configuration to tune the jaw angles in degrees.
+The default values above depend on the orientation of your jaw. This adds
+a muted `Voice` track. Unmute it in the NLA editor, align the corresponding
+audio at frame 1 in your editor and review. Use an isolated, mono or stereo
+PCM16 WAV (8–96 kHz, up to 120 seconds). Loudness drives opening only.
+The tool does not recognize speech, infer phonemes or embed audio.
+
+For specific shapes, pass `--voice cues.json` with intervals in seconds:
+
+```json
+{"mouthCues":[{"start":0.1,"end":0.3,"value":"A"}]}
+```
+
+Map each label in the face configuration, for example
+`"voice": {"poses": {"A": {"jaw_degrees": 8, "expressions": {"Smile": 0.3}}}}`.
+Use only expressions defined for this character. Intervals must be ordered,
+non-overlapping and within 120 seconds. Gaps use the resting jaw.
+
 ## Run
 
 From the repository root, set the executable and paths for your computer:

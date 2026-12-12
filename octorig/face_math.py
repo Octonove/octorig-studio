@@ -36,6 +36,65 @@ def _name(value, label):
     return value
 
 
+def voice_frames(source, fps, settings):
+    """Turn a mono/stereo PCM16 take or timed mouth poses into editable keys."""
+    import json
+    import wave
+    if not isinstance(settings, dict) or not 1 <= fps <= 240:
+        raise ValueError('Expected voice settings and a frame rate from 1 to 240')
+    closed = _number(settings.get('rest', 0), 'rest')
+    opened = _number(settings.get('open', 12), 'open')
+    if source.suffix.lower() == '.wav':
+        with wave.open(str(source), 'rb') as wav:
+            rate, count, channels = wav.getframerate(), wav.getnframes(), wav.getnchannels()
+            if (wav.getsampwidth() != 2 or channels not in (1, 2) or not 8000 <= rate <= 96000
+                    or not 0 < count <= rate * 120):
+                raise ValueError('Use mono/stereo PCM16 WAV, 8–96 kHz, up to 120 seconds')
+            samples = np.frombuffer(wav.readframes(count), dtype='<i2')
+            if len(samples) != count * channels:
+                raise ValueError('Truncated WAV data')
+        edges = np.arange(math.ceil(count * fps / rate)) * rate / fps
+        energy = np.mean(np.square(samples.reshape(-1, channels), dtype=np.float32), axis=1)
+        starts = edges.astype(int)
+        rms = np.sqrt(np.add.reduceat(energy, starts) / np.diff(np.append(starts, count)))
+        peak = np.percentile(rms, 95)
+        if peak < 1:
+            peak = rms.max()
+        if peak < 1:
+            raise ValueError('No signal in WAV')
+        envelope = np.clip((rms / peak - .08) / .92, 0, 1)
+        envelope = np.convolve(np.pad(envelope, 1), [.2, .6, .2], 'valid')
+        frames = [{'frame': i + 1, 'jaw_degrees': float(closed + level * (opened - closed))}
+                  for i, level in enumerate(envelope)]
+    elif source.suffix.lower() == '.json':
+        doc = json.loads(source.read_text(encoding='utf-8-sig'))
+        cues = doc.get('mouthCues') if isinstance(doc, dict) else None
+        poses = settings.get('poses')
+        if not isinstance(cues, list) or not cues or not isinstance(poses, dict):
+            raise ValueError('Timed mouthCues require a voice.poses mapping')
+        last = 0
+        frames = []
+        for cue in cues:
+            if not isinstance(cue, dict):
+                raise ValueError('Invalid mouth cue')
+            start = _number(cue.get('start'), 'start')
+            end = _number(cue.get('end'), 'end')
+            value = _name(cue.get('value'), 'cue value')
+            if not last <= start < end <= 120 or not isinstance(poses.get(value), dict):
+                raise ValueError('Overlapping, out-of-range or unmapped mouth cue: ' + value)
+            for i in range(len(frames), round(end * fps)):
+                pose = poses[value] if i >= round(start * fps) else {}
+                frames.append({'frame': i + 1, 'jaw_degrees': pose.get('jaw_degrees', closed),
+                               'expressions': pose.get('expressions', {})})
+            last = end
+        if not frames:
+            raise ValueError('Mouth cues shorter than one frame')
+    else:
+        raise ValueError('Expected .wav or .json')
+    frames.append({'frame': len(frames) + 1, 'jaw_degrees': closed})
+    return frames
+
+
 def validate_config(config):
     """Validate all settings without touching a Blender scene."""
     if not isinstance(config, dict) or config.get('schema') != 'octorig.face/1':

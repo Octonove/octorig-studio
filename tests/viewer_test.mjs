@@ -3,6 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { GLTFLoader } from '../viewer/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveResourceURL } from '../viewer/resource-policy.js';
 
+const html = await readFile(new URL('../viewer/index.html', import.meta.url), 'utf8');
+const policy = html.match(/connect-src\s+([^;]+);/)[1].trim().split(/\s+/);
+assert.deepEqual(policy.sort(), ['blob:', 'data:']);
+
 for (const url of ['blob:local', 'data:image/png;base64,AA==']) assert.equal(resolveResourceURL(url), url);
 for (const url of ['https://example.com/model.bin', 'http://localhost/model.bin', '../model.bin', '//example.com/file']) {
   assert.throws(() => resolveResourceURL(url), /External resources/);

@@ -9,20 +9,56 @@ from .glb import GLB,AssetError
 from .jobs import save_json,sha256,approve_skeleton
 from .quality import measure,compare
 
+def run_blender(exe, script, arguments, out):
+    from .unirig import environment
+    blender = Path(exe).resolve()
+    if not blender.is_file():
+        raise ValueError('Blender must be an existing executable')
+    if out.exists():
+        raise ValueError('A new destination is required')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    log = out.with_name(out.name + '.blender.log')
+    cmd = [str(blender), '--background', '--factory-startup', '--disable-autoexec',
+           '--python-exit-code', '1', '--python', str(Path(__file__).with_name(script)),
+           '--', *arguments, '--output', str(out)]
+    with log.open('x', encoding='utf-8') as stream:
+        process = subprocess.run(cmd, env=environment(), stdout=stream, stderr=subprocess.STDOUT, timeout=1800)
+    if process.returncode:
+        raise RuntimeError(f'{script} failed, see {log}')
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description='OctoRig Studio — local character workflow')
     p.add_argument('--version',action='version',version=__version__)
     sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('inspect',help='Validate GLB structure, weights and clips');q.add_argument('asset');q.add_argument('--out')
     q=sub.add_parser('doctor',help='Check Blender, CUDA, software and hashes');q.add_argument('--runtime',required=True);q.add_argument('--out')
-    q=sub.add_parser('from-image',help='Generate a static GLB locally with TripoSR or TripoSG')
+    q=sub.add_parser('from-image',help='Experimental local image reconstruction (TripoSR, TripoSG, TRELLIS.2)')
     for name in ('runtime','input','job'):q.add_argument('--'+name,required=True)
     q=sub.add_parser('infer',help='Run UniRig inference in stages');ph=q.add_subparsers(dest='phase',required=True)
     z=ph.add_parser('skeleton');z.add_argument('--runtime',required=True);z.add_argument('--input',required=True);z.add_argument('--job',required=True);z.add_argument('--seed',type=int,default=123);z.add_argument('--height',type=float,default=3.);z.add_argument('--rotate-z',type=float,default=0.)
     z=ph.add_parser('approve');z.add_argument('--job',required=True);z.add_argument('--sha256',required=True)
     z=ph.add_parser('skin');z.add_argument('--job',required=True)
-    q=sub.add_parser('retarget',help='Transfer existing animation between explicitly mapped rigs (experimental)')
-    q.add_argument('--blender',required=True);q.add_argument('--source',required=True);q.add_argument('--target',required=True);q.add_argument('--mapping',required=True);q.add_argument('--output',required=True)
+    from .motion_presets import ACTIONS
+    def blender_command(name, help_text):
+        command=sub.add_parser(name,help=help_text)
+        for key in ('blender','input','output'):command.add_argument('--'+key,required=True)
+        return command
+    q=blender_command('prepare','Normalize a static GLB and optionally reduce its triangles')
+    q.add_argument('--triangles',type=int)
+    q=blender_command('face','Create jaw and expression tracks in a new Blender file')
+    q.add_argument('--config',required=True)
+    q.add_argument('--voice',help='PCM16 WAV envelope or timed mouthCues JSON')
+    q=blender_command('animate','Bake editable motion on a rigged GLB')
+    mode=q.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--actions',nargs='+',choices=tuple(ACTIONS))
+    mode.add_argument('--profile',help='Explicit body-motion JSON')
+    q.add_argument('--armature')
+    q=sub.add_parser('retarget',help='Transfer existing animation between compatible rigs (experimental)')
+    q.add_argument('--blender',required=True);q.add_argument('--source',required=True);q.add_argument('--target',required=True);q.add_argument('--output',required=True)
+    mode=q.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--mapping')
+    mode.add_argument('--same-rig',nargs='+',metavar='CLIP',help='Copy selected tracks between matching skeletons')
     q=sub.add_parser('quality',help='Measure surfaces, cycles and grip');q.add_argument('asset');q.add_argument('--clips');q.add_argument('--profile');q.add_argument('--fps',type=int,default=60);q.add_argument('--out',required=True)
     q=sub.add_parser('compare',help='Measure A and B using the same contract');q.add_argument('--a',required=True);q.add_argument('--b',required=True);q.add_argument('--clips');q.add_argument('--profile');q.add_argument('--fps',type=int,default=60);q.add_argument('--out',required=True)
     a=p.parse_args(argv)
@@ -44,22 +80,57 @@ def main(argv=None):
             elif a.phase=='approve':
                 approve_skeleton(a.job,a.sha256);result={'status':'skeleton_reviewed','sha256':a.sha256}
             else:result=infer_skin(a.job)
+        elif a.command in ('prepare','face'):
+            source=Path(a.input).resolve()
+            out=Path(a.output).resolve()
+            args=['--input',str(source)]
+            if a.command=='prepare':
+                if out.suffix.lower()!='.glb' or source.suffix.lower()!='.glb':
+                    raise ValueError('Expected .glb paths')
+                info=GLB(source).validate()
+                if not info['valid'] or info['bones'] or info['clips'] or not info['triangles']:
+                    raise ValueError('Expected an unanimated, static triangle mesh')
+                if a.triangles is not None:args.extend(['--triangles',str(a.triangles)])
+                run_blender(a.blender,'prepare_mesh.py',args,out)
+                result=GLB(out).validate()
+                if not result['valid'] or not result['triangles']:raise AssetError('Invalid prepared GLB')
+                result.update(input_triangles=info['triangles'],review_required=True)
+            else:
+                args.extend(['--config',str(Path(a.config).resolve())])
+                if a.voice is not None:args.extend(['--voice',str(Path(a.voice).resolve())])
+                run_blender(a.blender,'face_blender.py',args,out)
+                result={'status':'review_muted_tracks'}
+            result.update(output=str(out),sha256=sha256(out))
+        elif a.command=='animate':
+            source=Path(a.input).resolve()
+            out=Path(a.output).resolve()
+            validation=GLB(source).validate()
+            if not validation['valid'] or not validation['bones']:
+                raise AssetError('Expected a valid rigged GLB. Use infer skeleton on a static mesh first.')
+            args=['--input',str(source)]
+            if a.armature:args.extend(['--armature',a.armature])
+            args.extend(['--profile',str(Path(a.profile).resolve())] if a.profile is not None else ['--actions',*a.actions])
+            run_blender(a.blender,'body_blender.py',args,out)
+            final=out/'body-motion.glb'
+            result=GLB(final).validate()
+            expected=json.loads((out/'body-motion.json').read_text(encoding='utf-8'))['clips']
+            exported={c['name']:c['duration'] for c in result['clips']}
+            if not result['valid'] or not result['bones'] or any(c['name'] not in exported or exported[c['name']]<=0 for c in expected):
+                raise AssetError('Missing or invalid motion in the exported GLB')
+            result.update(output=str(final),sha256=sha256(final))
+            save_json(out/'validation.json',result)
         elif a.command=='retarget':
-            from .unirig import environment
-            source=Path(a.source).resolve();target=Path(a.target).resolve();mapping=Path(a.mapping).resolve()
-            blender=Path(a.blender).resolve();out=Path(a.output).resolve()
-            if any(not item.is_file() for item in (source,target,mapping,blender)):
-                raise ValueError('Blender, source, target and mapping must be existing files')
-            if out.exists():raise ValueError('A new destination is required')
-            out.parent.mkdir(parents=True,exist_ok=True);logpath=out.with_suffix('.blender.log')
-            cmd=[str(blender),'--background','--factory-startup','--disable-autoexec','--python-exit-code','1',
-                 '--python',str(Path(__file__).with_name('retarget.py')),'--','--source',str(source),
-                 '--target',str(target),'--mapping',str(mapping),'--output',str(out)]
-            with logpath.open('x',encoding='utf-8') as log:
-                process=subprocess.run(cmd,env=environment(),stdout=log,stderr=subprocess.STDOUT,timeout=1800)
-            if process.returncode:raise RuntimeError('Retarget failed; see '+str(logpath))
+            source=Path(a.source).resolve();target=Path(a.target).resolve()
+            out=Path(a.output).resolve()
+            if not source.is_file() or not target.is_file() or (a.mapping is not None and not Path(a.mapping).is_file()):
+                raise ValueError('Source, target and mapping must be existing files')
+            args=['--source',str(source),'--target',str(target)]
+            args.extend(['--mapping',str(Path(a.mapping).resolve())] if a.mapping is not None else ['--same-rig',*a.same_rig])
+            run_blender(a.blender,'retarget.py',args,out)
             final=out/'retarget.glb';result=GLB(final).validate()
             if not result['valid']:raise AssetError('; '.join(result['errors']))
+            if a.same_rig and set(a.same_rig)!={c['name'] for c in result['clips']}:
+                raise AssetError('Exported clips differ from the selected tracks')
             result.update(output=str(final),sha256=sha256(final));save_json(out/'validation.json',result)
         elif a.command=='quality':result=measure(a.asset,a.clips,a.fps,a.profile)
         elif a.command=='compare':result=compare(a.a,a.b,a.clips,a.fps,a.profile)

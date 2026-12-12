@@ -24,9 +24,6 @@ const light = new THREE.DirectionalLight(0xffffff, 2.5);
 light.position.set(4, 6, 5); scene.add(light);
 camera.position.set(3, 2, 3); controls.update();
 
-const manager = new THREE.LoadingManager();
-manager.setURLModifier(resolveResourceURL);
-const loader = new GLTFLoader(manager);
 const clock = new THREE.Clock();
 let model = null, mixer = null, action = null, animations = [], loadVersion = 0;
 
@@ -83,8 +80,17 @@ el.file.addEventListener('change', async () => {
   try {
     if (!file.name.toLowerCase().endsWith('.glb')) throw new Error('Choose a .glb file.');
     const bytes = await file.arrayBuffer();
+    let resourceFailed = false;
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier(resolveResourceURL);
+    manager.onError = () => { resourceFailed = true; };
+    const loader = new GLTFLoader(manager);
     const gltf = await new Promise((resolve, reject) => loader.parse(bytes, '', resolve, reject));
     if (version !== loadVersion) { dispose(gltf.scene); return; }
+    if (resourceFailed) {
+      dispose(gltf.scene);
+      throw new Error('An embedded resource could not be loaded. Check the textures in your GLB.');
+    }
     model = gltf.scene; animations = gltf.animations; scene.add(model);
     fitModel(); el.fit.disabled = false;
     if (animations.length) {

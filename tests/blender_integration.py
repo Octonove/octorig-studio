@@ -9,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from octorig.glb import GLB
+from octorig.glb import GLB, write_glb
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--blender', required=True)
@@ -24,14 +24,16 @@ env = os.environ.copy()
 env.pop('SSLKEYLOGFILE', None)
 
 
-def run_script(name, script, arguments=(), blend=None):
+def run_script(name, script, arguments=(), blend=None, expected_error=None):
     command = [str(blender), '--background', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1']
     if blend:
         command.append(str(blend))
     command += ['--python', str(ROOT / script), '--', *map(str, arguments)]
     process = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
     (work / (name + '.log')).write_text(process.stdout + '\n' + process.stderr, encoding='utf-8')
-    if process.returncode:
+    if expected_error:
+        assert process.returncode and expected_error in process.stdout + process.stderr, name
+    elif process.returncode:
         raise RuntimeError(f'{name} failed; see {work / (name + ".log")}')
     print(name + ': PASS', flush=True)
 
@@ -52,6 +54,22 @@ retarget_glb = GLB(retarget/'retarget.glb')
 assert retarget_glb.validate()['valid'] and 'Wave' in retarget_glb.animations
 assert not np.allclose(retarget_glb.pose('Wave', 0)['meshes'][0]['positions'],
                        retarget_glb.pose('Wave', 0.5)['meshes'][0]['positions']), 'Retargeted geometry did not move'
+
+run_script('mismatch', 'octorig/retarget.py', ['--source', ROOT/'examples/wave.glb',
+           '--target', ROOT/'examples/static.glb', '--same-rig', 'Wave', '--output', work/'mismatch'],
+           expected_error='Rest pose or hierarchy differs')
+matching = work/'matching'
+original = GLB(ROOT/'examples/wave.glb')
+target = original.doc.copy()
+target.pop('animations')
+write_glb(work/'rest.glb', target, original.binary)
+run_script('matching', 'octorig/retarget.py', ['--source', ROOT/'examples/wave.glb',
+           '--target', work/'rest.glb', '--same-rig', 'Wave', '--output', matching])
+copied = GLB(matching/'retarget.glb')
+assert np.isclose(original.duration('Wave'), copied.duration('Wave'))
+for t in np.linspace(0, original.duration('Wave'), 9):
+    np.testing.assert_allclose(copied.pose('Wave', t)['meshes'][0]['positions'],
+                               original.pose('Wave', t)['meshes'][0]['positions'], atol=1e-4)
 
 fixture = work/'face-input.blend'
 run_script('face-fixture', 'tests/blender_face_fixture.py', [fixture])

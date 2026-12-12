@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from body_motion import evaluate, validate_profile
@@ -20,7 +20,9 @@ from body_motion import evaluate, validate_profile
 def _args():
     parser = argparse.ArgumentParser(description='Bake mapped body motion in Blender')
     parser.add_argument('--input', required=True, help='Rigged input GLB')
-    parser.add_argument('--profile', required=True, help='Body motion JSON profile')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--profile', help='Body motion JSON profile')
+    mode.add_argument('--actions', nargs='+', help='Build poses for a simple FK humanoid')
     parser.add_argument('--output', required=True, help='New output directory')
     parser.add_argument('--armature', help='Armature object name, required if the file has more than one')
     return parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
@@ -32,14 +34,14 @@ def _rotation(values):
 
 def main():
     args = _args()
-    source, profile_path, output = (Path(x).resolve() for x in (args.input, args.profile, args.output))
+    source, output = Path(args.input).resolve(), Path(args.output).resolve()
     if not source.is_file() or source.suffix.lower() != '.glb':
         raise ValueError('Input must be an existing GLB file')
-    if not profile_path.is_file():
+    if args.profile is not None and not Path(args.profile).is_file():
         raise ValueError('Motion profile does not exist')
     if output.exists():
         raise ValueError('Output directory must not already exist')
-    profile = validate_profile(json.loads(profile_path.read_text(encoding='utf-8')))
+    raw = json.loads(Path(args.profile).read_text(encoding='utf-8')) if args.profile else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(source))
     armatures = [obj for obj in bpy.context.scene.objects if obj.type == 'ARMATURE']
@@ -48,6 +50,13 @@ def main():
     if len(armatures) != 1:
         raise ValueError('Expected one armature; supply --armature when the GLB contains several')
     arm = armatures[0]
+    if args.actions:
+        from motion_presets import preset_profile
+        if any(abs(a - (i == j)) > 1e-4 for i, row in enumerate(arm.matrix_world.to_3x3())
+               for j, a in enumerate(row)):
+            raise ValueError('Apply armature rotation and scale first, or supply an explicit profile')
+        raw = preset_profile(arm.data.bones, args.actions)
+    profile = validate_profile(raw)
     missing = [name for name in profile['roles'].values() if name not in arm.pose.bones]
     if missing:
         raise ValueError('Profile references missing bones: ' + ', '.join(missing))
@@ -62,6 +71,8 @@ def main():
     arm.animation_data.action = None
     for track in list(arm.animation_data.nla_tracks):
         arm.animation_data.nla_tracks.remove(track)
+    for bone in arm.pose.bones:
+        bone.matrix_basis = Matrix.Identity(4)
     rest = {}
     for name in profile['roles'].values():
         bone = arm.pose.bones[name]
@@ -100,6 +111,8 @@ def main():
         track.mute = True
         baked.append({'name': clip['name'], 'frames': frames, 'loop': clip['loop']})
     output.mkdir(parents=True, exist_ok=False)
+    if args.actions:
+        (output / 'profile.json').write_text(json.dumps(raw, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     scene.frame_start = 1
     scene.frame_end = baked[0]['frames'] + 1
     arm.animation_data.nla_tracks[0].mute = False

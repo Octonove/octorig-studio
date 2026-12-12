@@ -1,4 +1,24 @@
-# Body animation from mapped poses
+# Body animation
+
+## Five actions for simple humanoids
+
+```console
+python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle run jump wave punch --output jobs/hero
+```
+
+Use a new folder. Choose one or more distinct names. In Blender coordinates,
+the character must face −Y with Z up in an A or T pose. The matcher follows a
+single root to the hips, two legs and spine, then a chest fork with a neck
+and two shoulders. Each leg needs a forward toe. Extra control bones or a
+different hierarchy can require a custom profile. On compatible hands the
+punch curls the fingers. These clips use forward kinematics and run in place.
+
+Inspect the generated `profile.json`, edit the poses and bake them again
+with `--profile jobs/hero/profile.json` in place of `--actions …` using
+a fresh output directory. Review the feet through a whole cycle and check
+the fists and shoulders before sharing the result.
+
+## Custom profiles
 
 This experimental workflow bakes configurable rotations and translations onto
 an existing rigged GLB. It uses the bone's rest orientation to translate
@@ -8,8 +28,7 @@ animations. These are techniques used in the original animation workflow, now
 driven by an explicit mapping and independent of any particular character.
 
 **Status:** profile validation and sampling have automated Python tests. The
-Blender bake and export have also been checked on a synthetic rig in Blender
-5.2.2. Real characters and visual quality still need individual review.
+Blender 5.2.2 checks include a synthetic rig and five clips on a 52-bone orc.
 
 ## Example
 
@@ -56,5 +75,5 @@ not create a facial rig. It replaces animation tracks on the chosen armature in
 the exported copy, while leaving the original input file untouched. Review the
 motion, floor contacts, other animated objects and deformation in Blender.
 
-`body_motion.py` and `body_blender.py` are GPL-3.0-or-later; see
+`motion_presets.py`, `body_motion.py` and `body_blender.py` are GPL-3.0-or-later; see
 `LICENSES/GPL-3.0-or-later.txt`. They do not confer rights to input assets.

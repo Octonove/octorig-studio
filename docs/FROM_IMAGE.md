@@ -1,4 +1,9 @@
-# From one image to a static GLB
+# Experimental reconstruction from one image
+
+Use this for rough volumes and prototypes. A single view leaves the back,
+hands and hidden surfaces uncertain. If you have a finished character GLB,
+[start with that mesh](../README.md#starting-with-a-static-model). TRELLIS.2
+is opt-in through its own runtime. The animation commands never invoke it.
 
 The optional `from-image` command reconstructs one subject on your own machine.
 It runs a separate Python process, with automatic Hub downloads disabled.
@@ -9,6 +14,7 @@ software are installed separately. No OctoRig account or metered API is used.
 | --- | --- | --- |
 | TripoSR | Fast preview with vertex colours | Fingers, eyes, overlapping straps, side profile |
 | TripoSG | A more detailed, untextured surface | Thin edges, separate parts, the invented back |
+| TRELLIS.2 | UV-mapped mesh with embedded PBR textures | Small details, back, seams and triangle count |
 
 Start with one full-body PNG, arms slightly out, visible feet and room around
 the silhouette. Transparent backgrounds work best. For opaque inputs the
@@ -18,6 +24,8 @@ cluttered backgrounds need a separate cutout. Single-frame PNG, JPEG and
 WebP inputs up to 32 MP and 8192 pixels per side are accepted.
 
 ## Prepare one optional engine
+
+For TRELLIS.2, go directly to the [dedicated setup](#trellis2).
 
 Work from the OctoRig repository root. Use a dedicated Python 3.11 environment
 with a CUDA build of PyTorch suited to your hardware. Our Windows test used an
@@ -108,9 +116,53 @@ outside that directory. Save this as `.local/sg.json` with your Python path.
 
 This route uses CUDA, FP16, seed 42, 50 steps, guidance 7 and hierarchical
 decoding at depths 7 and 9. It skips the optional flash decoder, so it does
-not need diso. Neither workflow invokes a separate background model or
+not need diso. Neither Tripo workflow invokes a separate background model or
 the upstream example download scripts. The original licenses and model terms
 still apply. Check them before sharing assets.
+
+### TRELLIS.2
+
+Use a separate environment for [TRELLIS.2](https://github.com/microsoft/TRELLIS.2/tree/75fbf0183001ed9876c8dbb35de6b68552ee08bd).
+This route needs CUDA, the native extensions (including CuMesh, FlexGEMM and
+o-voxel) and a Transformers build with DINOv3 support. The Windows setup used
+Python 3.11, PyTorch 2.7.0+cu128, Transformers 4.57.1, xFormers 0.0.30 and
+Triton Windows 3.3.1.post21 on an RTX 3090. The Tripo preparation script and
+package pins above apply only to TripoSR and TripoSG.
+
+Prepare these directories under `.local/weights` before running offline.
+Keep the upstream filenames and check the files against their trusted sources.
+
+- [microsoft/TRELLIS.2-4B](https://huggingface.co/microsoft/TRELLIS.2-4B/tree/af44b45f2e35a493886929c6d786e563ec68364d)
+  contains `pipeline.json`. Read `args.models` and include the JSON and
+  safetensors pair for each local `ckpts/` entry used by your resolution.
+- [microsoft/TRELLIS-image-large](https://huggingface.co/microsoft/TRELLIS-image-large/tree/25e0d31ffbebe4b5a97464dd851910efc3002d96)
+  supplies the shared sparse decoder pair referenced by that pipeline.
+- [facebook/dinov3-vitl16-pretrain-lvd1689m](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)
+  needs `config.json` and `model.safetensors`. Obtain access from the publisher
+  before downloading. Keep credentials and weights outside version control.
+
+Run this once from the repository root with the prepared environment active
+and the TRELLIS.2 checkout at `.local/TRELLIS.2`. This records the trusted
+files for future checks. Investigate any change before updating hashes.
+
+```python
+import sys
+from pathlib import Path
+from octorig.jobs import save_json, sha256
+
+weights = Path(".local/weights")
+manifest = {p.relative_to(weights).as_posix(): sha256(p)
+            for p in weights.rglob("*") if p.is_file()}
+save_json(".local/trellis2.json", dict(engine="trellis2", python=sys.executable,
+          software="TRELLIS.2", weights="weights", resolution=1024, sha256=manifest))
+```
+
+Use a cutout or a flat border. OctoRig centres it on black and runs a single
+view with seed 42. A resolution of 1024 (default) yields 4096 px colour and
+metallic/roughness maps. Choose 512 for 2048 px maps. Only the matching flow
+models are loaded. The exporter remeshes with a target of 500,000 triangles.
+The topology report joins vertices at texture seams on a temporary copy.
+Inspect the hidden side, simplify as needed and review before rigging.
 
 ## Generate, inspect, then decide
 
@@ -118,12 +170,13 @@ still apply. Check them before sharing assets.
 python -m octorig from-image --runtime .local/sr.json --input character.png --job jobs/preview
 python -m octorig inspect jobs/preview/mesh.glb
 python -m octorig from-image --runtime .local/sg.json --input character.png --job jobs/detail
+python -m octorig from-image --runtime .local/trellis2.json --input character.png --job jobs/textured
 ```
 
 Use a fresh job directory each time. Relative paths inside each JSON file
-are resolved against that file. An optional `dependencies` path can point to
-a separate directory of extra Python packages. The command checks the entire
-weights directory against the supplied manifest before loading either model.
+are resolved against that file. Optional `dependencies` can be a path or an
+ordered list of extra Python package directories. The command checks the entire
+weights directory against the supplied manifest before loading any model.
 
 Open `mesh.glb` in the [local viewer](../README.md#view-a-glb-locally).
 Check the silhouette from four sides, finger separation, shoulder clearance
@@ -132,7 +185,7 @@ whether the surface is watertight and whether face winding is consistent.
 Inspect every extra part before rigging. The mesh is never silently repaired.
 These checks alone cannot establish anatomical quality.
 TripoSR colours require a viewer with vertex colour support. TripoSG supplies
-geometry only. Neither creates a rig, UV texture or animation. If the mesh
+geometry only. TRELLIS.2 embeds textures. All three produce static meshes. If the mesh
 is suitable, [configure UniRig](../README.md#configure-automatic-rigging) and
 pass it to `infer skeleton` with a **different job directory**. Review and
 approve that skeleton before skinning. Local logs, input paths and outputs

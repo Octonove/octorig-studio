@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Quaternion
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from octorig.face_math import expression_offsets, jaw_weights, validate_config
+from octorig.face_math import expression_offsets, jaw_weights, validate_config, voice_frames
 
 
 def group_weights(mesh, name):
@@ -53,6 +53,7 @@ def make_action(owner, name, frames, apply_frame):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--input', required=True, help='Existing .blend file')
+    parser.add_argument('--voice', help='PCM16 WAV or mouthCues JSON')
     parser.add_argument('--config', required=True, help='octorig.face/1 JSON')
     parser.add_argument('--output', required=True, help='New .blend file')
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
@@ -65,6 +66,13 @@ def main():
         raise ValueError('Output must be a new .blend file distinct from the input')
     config = validate_config(json.loads(config_file.read_text(encoding='utf-8')))
     bpy.ops.wm.open_mainfile(filepath=str(source))
+    if args.voice is not None:
+        scene = bpy.context.scene
+        fps = scene.render.fps / scene.render.fps_base
+        frames = voice_frames(Path(args.voice), fps, config.get('voice', {}))
+        config.setdefault('clips', []).append({'name': 'Voice', 'frames': frames})
+        validate_config(config)
+        scene.frame_end = max(scene.frame_end, frames[-1]['frame'])
     mesh = bpy.data.objects.get(config['mesh'])
     armature = bpy.data.objects.get(config['armature'])
     if mesh is None or mesh.type != 'MESH' or armature is None or armature.type != 'ARMATURE':
@@ -165,7 +173,8 @@ def main():
         mesh.data.shape_keys.key_blocks[item['name']].value = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(output))
+    if 'FINISHED' not in bpy.ops.wm.save_as_mainfile(filepath=str(output)) or not output.is_file():
+        raise RuntimeError('No Blender output')
     print(json.dumps({'status': 'saved', 'output': str(output),
                       'jaw_bone': jaw_name, 'expressions': [item['name'] for item in expressions],
                       'clips': [clip['name'] for clip in config.get('clips', [])]}))

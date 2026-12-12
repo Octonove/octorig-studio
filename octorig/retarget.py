@@ -42,10 +42,14 @@ def activate(objects,name):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--source',required=True);p.add_argument('--target',required=True)
-    p.add_argument('--mapping',required=True);p.add_argument('--output',required=True)
+    selection=p.add_mutually_exclusive_group(required=True)
+    selection.add_argument('--mapping')
+    selection.add_argument('--same-rig',nargs='+')
+    p.add_argument('--output',required=True)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(a.output).resolve()
     if out.exists():raise ValueError('Output must be a new directory')
-    config=json.loads(Path(a.mapping).read_text(encoding='utf-8'))
+    config=(json.loads(Path(a.mapping).read_text(encoding='utf-8')) if a.mapping is not None else
+            {'schema':'octorig.retarget/1','clips':a.same_rig,'root_motion_scale':1,'fps':120})
     if config.get('schema')!='octorig.retarget/1':raise ValueError('Unsupported mapping schema')
     fps=int(config.get('fps',60))
     if not 24<=fps<=240:raise ValueError('FPS is outside the supported range')
@@ -56,6 +60,20 @@ def main():
     bpy.ops.import_scene.gltf(filepath=str(Path(a.target).resolve()));target_objects=[o for o in sc.objects if o not in source_objects]
     target_arm=next((o for o in target_objects if o.type=='ARMATURE'),None)
     if target_arm is None:raise ValueError('The target has no armature')
+    if a.same_rig:
+        if len(set(a.same_rig))!=len(a.same_rig) or any(not c.strip() for c in a.same_rig):
+            raise ValueError('Choose distinct, named clips')
+        if any(sum(obj.type=='ARMATURE' for obj in group)!=1 for group in (source_objects,target_objects)):
+            raise ValueError('Expected one armature per file')
+        src, dst = source_arm.data.bones, target_arm.data.bones
+        if not len(src) or set(src.keys())!=set(dst.keys()):
+            raise ValueError('Joint names differ. Use --mapping.')
+        for b in src:
+            other = dst[b.name]
+            if ((b.parent and b.parent.name)!=(other.parent and other.parent.name)
+                    or any(abs(x-y)>1e-5 for r,s in zip(b.matrix_local,other.matrix_local) for x,y in zip(r,s))):
+                raise ValueError('Rest pose or hierarchy differs at ' + b.name + '. Use --mapping.')
+        config.update(pairs={b.name:b.name for b in src},root_source=src[0].name,root_target=src[0].name)
     pairs=config['pairs'];mapped={target:source for source,target in pairs.items()}
     if len(mapped)!=len(pairs):raise ValueError('Bone mapping is ambiguous')
     for sn,tn in pairs.items():
@@ -76,10 +94,17 @@ def main():
         if o.animation_data:
             o.animation_data.action=None
             for t in list(o.animation_data.nla_tracks):o.animation_data.nla_tracks.remove(t)
+    if not source_arm.animation_data or not source_arm.animation_data.nla_tracks:
+        raise ValueError('No source animation tracks')
     clips=config.get('clips') or [t.name for t in source_arm.animation_data.nla_tracks]
+    if not set(clips)<=set(source_arm.animation_data.nla_tracks.keys()):
+        raise ValueError('Unknown source animation')
     # Capture the source before creating animation curves for attachments.
     samples={}
     for name in clips:
+        # A sparse track must not inherit unkeyed joints from the preceding clip.
+        for bone in source_arm.pose.bones:
+            bone.matrix_basis = Matrix.Identity(4)
         start=activate(source_objects,name);track=next(t for t in source_arm.animation_data.nla_tracks if t.name==name)
         end=max(s.frame_end for s in track.strips);dur=(end-start)/fps;frames=round(dur*fps);rows=[]
         for f in range(frames+1):
@@ -103,7 +128,8 @@ def main():
                 elif b.parent:rot=P[b.parent.name].to_3x3()@tr[b.parent.name].to_3x3().inverted()@rest.to_3x3()
                 else:rot=rest.to_3x3()
                 if b.name==troot:head=rest.translation+(source_pose[sroot].translation-sr[sroot].translation)*ratio
-                P[b.name]=Matrix.Translation(head)@rot.to_4x4()
+                # Matched hierarchies can also carry independently translated foot controls.
+                P[b.name]=source_pose[sn] if a.same_rig else Matrix.Translation(head)@rot.to_4x4()
                 kw={'parent_matrix':P[b.parent.name],'parent_matrix_local':tr[b.parent.name]} if b.parent else {}
                 pb=target_arm.pose.bones[b.name];pb.rotation_mode='QUATERNION';pb.matrix_basis=b.convert_local_to_pose(P[b.name],rest,invert=True,**kw)
                 q=pb.rotation_quaternion

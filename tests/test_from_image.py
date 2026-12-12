@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from octorig.from_image import from_image
+from octorig.from_image import DINO, TRELLIS, from_image
 from octorig.jobs import load_job, save_json, sha256
 from test_core import fixture, TEST_TMP
 
@@ -30,6 +30,66 @@ class ImageTests(unittest.TestCase):
 
     def run_image(self):
         return from_image(self.runtime, self.source, self.job)
+
+    def trellis_runtime(self):
+        backend = self.root / "trellis2/pipelines/trellis2_image_to_3d.py"
+        backend.parent.mkdir(parents=True)
+        backend.touch()
+        pipeline = self.weights / TRELLIS
+        encoder = self.weights / DINO
+        encoder.mkdir(parents=True)
+        (encoder / "config.json").touch()
+        (encoder / "model.safetensors").touch()
+        models = {}
+        for key in ("sparse_structure_decoder", "sparse_structure_flow_model",
+                    "shape_slat_decoder", "tex_slat_decoder",
+                    "shape_slat_flow_model_1024", "tex_slat_flow_model_1024"):
+            shared = key == "sparse_structure_decoder"
+            models[key] = ("microsoft/TRELLIS-image-large/" if shared else "") + "ckpts/" + key
+            base = (self.weights if shared else pipeline) / models[key]
+            base.parent.mkdir(parents=True, exist_ok=True)
+            for ext in (".json", ".safetensors"):
+                base.with_suffix(ext).touch()
+        save_json(pipeline / "pipeline.json", {"args": {"models": models}})
+        self.cfg.update(engine="trellis2", dependencies=["tsr", "."],
+                        sha256={p.relative_to(self.weights).as_posix(): sha256(p)
+                                for p in self.weights.rglob("*") if p.is_file()})
+        save_json(self.runtime, self.cfg)
+
+    def test_trellis_rejects_missing_resolution_and_bad_paths_before_job(self):
+        self.trellis_runtime()
+        for overrides, error in (({"resolution": 512}, "model path"),
+                                 ({"resolution": 768}, "resolution"),
+                                 ({"dependencies": ["tsr", "absent"]}, "dependencies")):
+            with self.subTest(overrides=overrides):
+                save_json(self.runtime, dict(self.cfg, **overrides))
+                with self.assertRaisesRegex(ValueError, error):
+                    self.run_image()
+                self.assertFalse(self.job.exists())
+
+    def test_trellis_missing_pair_even_with_matching_hashes(self):
+        self.trellis_runtime()
+        name = TRELLIS + "/ckpts/tex_slat_decoder.safetensors"
+        (self.weights / name).unlink()
+        del self.cfg["sha256"][name]
+        save_json(self.runtime, self.cfg)
+        with self.assertRaisesRegex(ValueError, "Missing TRELLIS.2 checkpoint"):
+            self.run_image()
+        self.assertFalse(self.job.exists())
+
+    def test_trellis_requires_textures(self):
+        self.trellis_runtime()
+        def plain_mesh(args, **kw):
+            self.assertEqual(kw["env"]["HF_HUB_OFFLINE"], "1")
+            self.assertIn("-I", args)
+            self.assertEqual(load_job(self.job)["config"]["dependencies"],
+                             [str(self.root / "tsr"), str(self.root)])
+            fixture(self.job / "mesh.glb", nodes=[{}, {"mesh": 0}], skins=[], animations=[],
+                    meshes=[{"primitives": [{"attributes": {"POSITION": 0}}]}])
+            return type("Done", (), {"returncode": 0})
+        with patch("subprocess.run", side_effect=plain_mesh), self.assertRaisesRegex(ValueError, "textures"):
+            self.run_image()
+        self.assertEqual(load_job(self.job)["status"], "failed")
 
     def test_checksum_mismatch_stops_before_execution(self):
         (self.weights / "model.ckpt").write_bytes(b"corrupted")

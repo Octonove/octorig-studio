@@ -1,9 +1,39 @@
 # OctoRig Studio
 
-Local tools for reconstructing a static mesh from an image, preparing a rig,
-creating editable animation and inspecting the result. OctoRig combines an adapted UniRig source
-snapshot with Blender scripts and a local GLB viewer. It does not require an
-OctoRig account, and no project models or model checkpoints are bundled.
+Turn a character GLB into editable Blender animation. Start with a rigged
+humanoid or prepare a static model from a tool such as Magnific for UniRig.
+Inspect the exported clips locally in your browser. The core workflow runs
+on your machine without an OctoRig account or a paid generation service.
+
+## Animate a rigged GLB
+
+![Three views of a single orc waving, running in place and jumping](docs/media/orc-actions.gif)
+
+Three clips from the same 52-bone rig, baked with the built-in actions and
+rendered in Blender. After [installing the tools](#install-the-python-tools),
+replace `BLENDER` with the full path to your Blender executable and use a
+new output directory.
+
+```console
+python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle wave run jump punch --output jobs/hero
+python -m octorig inspect jobs/hero/body-motion.glb
+```
+
+Open `jobs/hero/body-motion.blend` for editing. The exported GLB has separate
+clips. [Check the skeleton requirements](docs/BODY.md) first. For rigs with
+different joint layouts, supply a pose profile or transfer an existing clip.
+
+### Starting with a static model
+
+```console
+python -m octorig prepare --blender "BLENDER" --input original.glb --triangles 40000 --output jobs/lighter.glb
+```
+
+This creates a centered copy three Blender units tall. The triangle target
+is optional and approximate. Inspect the face, fingers, UV seams and material
+slots before [predicting a skeleton](#configure-automatic-rigging). On the orc
+the copy went from 499,964 to 40,000 triangles, retaining three embedded
+texture images. The animation above uses the separate 140,000-triangle rig.
 
 ## See it in action
 
@@ -41,31 +71,28 @@ The inspector checks the file. To judge timing and foot contact, play the
 clip at normal speed.
 
 [Run the same check on the included Wave sample](#install-the-python-tools).
-The three character previews are covered by [the media terms](MEDIA_LICENSE.md).
+The character previews are covered by [the media terms](MEDIA_LICENSE.md).
 Their models, textures and game code stay private.
-
-**Early development:** the Blender authoring and retargeting tools have been
-tested with synthetic rigs and need real-character artistic review. Rigs differ in topology, orientation,
-weights and anatomy; profiles and facial landmarks must be configured for each
-model. The tools do not automatically animate every type of object, create
-lip-sync from audio, or guarantee good deformation and ground contacts.
 
 ## What is included
 
-- [Image to mesh](docs/FROM_IMAGE.md) (experimental): generate a static GLB
-  locally with TripoSR (vertex colours) or TripoSG (geometry). Check the
-  silhouette in the viewer before rigging. Each engine is optional.
-- Rigging in stages: prepare a static GLB, predict a skeleton using UniRig,
-  review it, then infer skin weights. This requires a separately installed ML
+- Rigging in stages. Predict a skeleton with UniRig, review it and approve
+  its hash before computing skin weights. This requires a separate ML
   environment and checkpoints.
-- [Body animation](docs/BODY.md): map bones explicitly, describe editable poses,
-  bake named clips, and export GLB and Blender files. Example motion profiles
-  are starting points for compatible rigs.
-- [Facial controls](docs/FACE.md): configure jaw landmarks and shape-key
-  displacements, then create editable controls and facial animation in Blender.
-- [Retargeting](docs/RETARGET.md): transfer existing clips using an explicit
-  bone mapping and compatible rig orientations.
-- GLB inspection and comparison, plus a local viewer for existing animations.
+- [Body animation](docs/BODY.md) with five editable humanoid actions or
+  custom bone and pose profiles.
+- [Facial controls](docs/FACE.md) with jaw landmarks, expression shapes,
+  WAV-driven jaw motion and timed mouth poses.
+- [Retargeting](docs/RETARGET.md) for identical skeletons or explicitly
+  mapped compatible joints.
+- GLB inspection, comparison and a local viewer for existing animations.
+- **Experimental** [single-image reconstruction](docs/FROM_IMAGE.md).
+  TRELLIS.2, TripoSR and TripoSG are optional external engines for static
+  prototypes. No weights or project models are bundled.
+
+**Review before use.** Foot contact, finger placement, skin deformation and
+expressions need an artist's eye. Audio level can drive a jaw. Distinct
+mouth shapes need timing data and a character-specific setup.
 
 ## Install the Python tools
 
@@ -127,9 +154,9 @@ python -m http.server 5211 --bind 127.0.0.1 --directory viewer
 
 Open `http://127.0.0.1:5211/` and choose a self-contained GLB, such as
 `examples/wave.glb`. Your file is handled in your browser and external model
-resources are rejected. The viewer plays existing animations; it does not
-author them. Its parser is tested, but the interface has not yet been visually
-verified in a browser in this environment.
+resources are rejected. The viewer plays existing animations.
+We checked playback, clip switching and embedded textures with the orc and
+Gribnak in Chromium.
 
 ## License
 

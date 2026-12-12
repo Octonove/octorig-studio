@@ -3,7 +3,7 @@
 The root `LICENSE` applies to original code without a different license header.
 The following components retain their own licenses and notices:
 
-- `octorig/prepare_mesh.py`, `retarget.py`, `body_motion.py`,
+- `octorig/prepare_mesh.py`, `retarget.py`, `body_motion.py`, `motion_presets.py`,
   `body_blender.py`, `face_math.py` and `face_blender.py` are
   GPL-3.0-or-later. Their headers identify the license, reproduced in
   `LICENSES/GPL-3.0-or-later.txt`. Blender is a separate GPL-licensed program.
