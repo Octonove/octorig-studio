@@ -38,6 +38,40 @@ def _name(value, label):
     return value
 
 
+def _expressions(row):
+    values = row.get('expressions', {})
+    if not isinstance(values, dict):
+        raise ValueError('Keyframe references an unknown expression')
+    if any(not 0 <= _number(v, 'expression value') <= 1 for v in values.values()):
+        raise ValueError('Expression values must be between 0 and 1')
+    return values
+
+
+def _coarticulate(frames, labels, fps, rest):
+    # Anticipate the next shape slightly longer than the previous one lingers.
+    left, right = int(.060 * fps), int(.085 * fps)
+    times = np.arange(-left, right + 1) / fps
+    weights = np.maximum(0, 1 - np.abs(times) / np.where(times < 0, .060, .085))
+    weights /= weights.sum()
+    hold = np.array([label == 'A' for label in labels])
+
+    def blend(values, idle):
+        padded = np.pad(values, (left, right), constant_values=idle)
+        result = np.correlate(padded, weights, mode='valid')
+        result[hold] = np.asarray(values)[hold]
+        return result
+
+    jaw = blend([_number(f['jaw_degrees'], 'jaw_degrees') for f in frames], rest['jaw_degrees'])
+    shapes = [_expressions(f) for f in frames]
+    for f, angle in zip(frames, jaw):
+        f.update(jaw_degrees=float(angle), expressions={})
+    for key in sorted({k for pose in shapes for k in pose} | rest['expressions'].keys()):
+        curve = blend([float(p.get(key, 0)) for p in shapes], rest['expressions'].get(key, 0))
+        for f, amount in zip(frames, curve):
+            if amount > 0:
+                f['expressions'][key] = min(1., float(amount))
+
+
 def voice_frames(source, fps, settings):
     """Turn a mono/stereo PCM16 take or timed mouth poses into editable keys."""
     import json
@@ -46,6 +80,7 @@ def voice_frames(source, fps, settings):
         raise ValueError('Expected voice settings and a frame rate from 1 to 240')
     closed = _number(settings.get('rest', 0), 'rest')
     opened = _number(settings.get('open', 12), 'open')
+    rest = {'jaw_degrees': closed}
     if source.suffix.lower() == '.wav':
         with wave.open(str(source), 'rb') as wav:
             rate, count, channels = wav.getframerate(), wav.getnframes(), wav.getnchannels()
@@ -79,7 +114,13 @@ def voice_frames(source, fps, settings):
         if not isinstance(cues, list) or not cues or not isinstance(poses, dict):
             raise ValueError('Timed mouthCues require a voice.poses mapping')
         last = 0
-        frames = []
+        frames, labels = [], []
+        if automatic:
+            pause = poses.get('X', {})
+            if not isinstance(pause, dict):
+                raise ValueError('Expected a rest pose for X')
+            rest = {'jaw_degrees': _number(pause.get('jaw_degrees', closed), 'jaw_degrees'),
+                    'expressions': _expressions(pause)}
         for cue in cues:
             if not isinstance(cue, dict):
                 raise ValueError('Invalid mouth cue')
@@ -92,24 +133,37 @@ def voice_frames(source, fps, settings):
             if automatic and value == 'A' and first == stop and first < 120 * fps:
                 stop += 1
             for i in range(len(frames), stop):
-                pose = poses[value] if i >= first else {}
+                # Keep the lips moving across tiny gaps between phones in a word.
+                label = value if i >= first else 'X'
+                if automatic and i < first and last and start - last < .08:
+                    label = labels[-1] if labels and labels[-1] != 'A' else value
+                labels.append(label)
+                pose = poses[value] if i >= first else (poses.get(label, rest) if automatic else {})
                 frames.append({'frame': i + 1, 'jaw_degrees': pose.get('jaw_degrees', closed),
                                'expressions': pose.get('expressions', {})})
             last = end
         if not frames:
             raise ValueError('Mouth cues shorter than one frame')
         if automatic:
-            # Blend both sides of each gesture while retaining brief lip closures.
-            values = [f['jaw_degrees'] for f in frames]
-            for i, frame in enumerate(frames):
-                angle = _number(values[i], 'jaw_degrees')
-                if angle != closed:
-                    before = values[i-1] if i else closed
-                    after = values[i+1] if i+1 < len(values) else closed
-                    frame['jaw_degrees'] = .64 * angle + .18 * (_number(before, 'jaw_degrees') + _number(after, 'jaw_degrees'))
+            _coarticulate(frames, labels, fps, rest)
+            if 'blink' in settings:
+                lid = _name(settings['blink'], 'blink')
+                last_blink = -2 * fps
+                quiet = np.array(labels) == 'X'
+                edges = np.flatnonzero(np.diff(quiet, prepend=False, append=False))
+                for i, end in edges.reshape(-1, 2):
+                    peak = i + round(.4 * (end - i))
+                    if end - i < .28 * fps or peak - last_blink < 2 * fps:
+                        continue
+                    for j in range(i, end):
+                        u = (j - peak) / (fps * (.08 if j < peak else .15))
+                        if abs(u) < 1:
+                            values = frames[j]['expressions']
+                            values[lid] = float(max(values.get(lid, 0), .5 + .5 * math.cos(math.pi * u)))
+                    last_blink = peak
     else:
         raise ValueError('Expected .wav or .json')
-    frames.append({'frame': len(frames) + 1, 'jaw_degrees': closed})
+    frames.append({'frame': len(frames) + 1, **rest})
     return frames
 
 
@@ -155,6 +209,10 @@ def validate_config(config):
         if name == 'Basis' or name in names:
             raise ValueError('Expression names must be unique and cannot be Basis')
         names.add(name)
+        if 'existing' in expression:
+            if expression['existing'] is not True or set(expression) != {'name', 'existing'}:
+                raise ValueError('Reused expressions require only name and existing=true')
+            continue
         pushes = expression.get('pushes')
         if not isinstance(pushes, list) or not pushes:
             raise ValueError(f'Expression {name} requires at least one push')
@@ -192,11 +250,8 @@ def validate_config(config):
                 raise ValueError('Frame numbers must be positive and strictly increasing')
             previous = frame
             _number(row.get('jaw_degrees', 0), 'jaw_degrees')
-            values = row.get('expressions', {})
-            if not isinstance(values, dict) or not set(values) <= names:
+            if not set(_expressions(row)) <= names:
                 raise ValueError('Keyframe references an unknown expression')
-            if any(not 0 <= _number(v, 'expression value') <= 1 for v in values.values()):
-                raise ValueError('Expression values must be between 0 and 1')
     return config
 
 

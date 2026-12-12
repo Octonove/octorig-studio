@@ -85,10 +85,15 @@ def main():
     jaw_name = jaw['bone']
     expressions = config.get('expressions', [])
     existing_keys = mesh.data.shape_keys
-    if existing_keys:
-        if not existing_keys.use_relative:
-            raise ValueError('Absolute shape keys are not supported')
-        if any(key['name'] in existing_keys.key_blocks for key in expressions):
+    if existing_keys and not existing_keys.use_relative:
+        raise ValueError('Absolute shape keys are not supported')
+    created = [item for item in expressions if not item.get('existing')]
+    for item in expressions:
+        key = existing_keys.key_blocks.get(item['name']) if existing_keys else None
+        if item.get('existing'):
+            if not key or key == existing_keys.reference_key or key.mute:
+                raise ValueError('Missing, muted or basis expression: ' + item['name'])
+        elif key:
             raise ValueError('An expression shape key already exists')
     new_clip_names = {clip['name'] for clip in config.get('clips', [])}
     for owner in (armature, existing_keys):
@@ -120,7 +125,7 @@ def main():
             raise ValueError('Existing jaw bone must already use quaternion rotation')
         mask = group_weights(mesh, jaw_name)
     offsets = {item['name']: expression_offsets(points, item['pushes'], mask if item.get('attenuate_jaw', True) else None)
-               for item in expressions}
+               for item in created}
     if jaw['mode'] == 'create':
         if bpy.context.object and bpy.context.object.mode != 'OBJECT':
             bpy.ops.object.mode_set(mode='OBJECT')
@@ -143,13 +148,14 @@ def main():
                     new_group.add([index], new_weight, 'REPLACE')
     if expressions and mesh.data.shape_keys is None:
         mesh.shape_key_add(name='Basis')
-    for item in expressions:
+    for item in created:
         key = mesh.shape_key_add(name=item['name'])
         key.data.foreach_set('co', (points + offsets[item['name']]).ravel())
         key.value = 0
     jaw_bone = armature.pose.bones[jaw_name]
     rest = jaw_bone.bone.matrix_local.to_3x3()
     initial_rotation = jaw_bone.rotation_quaternion.copy()
+    initial_values = {item['name']: mesh.data.shape_keys.key_blocks[item['name']].value for item in expressions}
     axis = np.asarray(jaw['axis'], dtype=float)
     axis /= np.linalg.norm(axis)
     for clip in config.get('clips', []):
@@ -169,8 +175,8 @@ def main():
                     key.keyframe_insert(data_path='value', frame=row['frame'])
             make_action(keys, clip['name'], frames, set_expressions)
     jaw_bone.rotation_quaternion = initial_rotation
-    for item in expressions:
-        mesh.data.shape_keys.key_blocks[item['name']].value = 0
+    for name, value in initial_values.items():
+        mesh.data.shape_keys.key_blocks[name].value = value
     output.parent.mkdir(parents=True, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
     if 'FINISHED' not in bpy.ops.wm.save_as_mainfile(filepath=str(output)) or not output.is_file():

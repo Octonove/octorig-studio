@@ -94,8 +94,10 @@ Their models, textures and game code stay private.
 expressions need an artist's eye. The [speech command](docs/FACE.md#automatic-mouth-timing)
 uses Piper to time synthesized Spanish dialogue or Rhubarb to estimate shapes
 from a recording. To combine speech with footsteps and a hand gesture, apply
-the resulting cues to the Blender file with the `approach` action. Adjust lip
-shapes and jaw angles for each character.
+the resulting cues to the Blender file with the `approach` action. It shifts
+weight between planted feet and swings the arms opposite the legs. Reuse
+sculpted mouth shapes and optionally trigger a blink during speech pauses.
+Adjust lip shapes and jaw angles for each character.
 
 ## Install the Python tools
 

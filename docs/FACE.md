@@ -32,7 +32,10 @@ are GPL-3.0-or-later; see `LICENSES/GPL-3.0-or-later.txt`.
 4. Choose shape-key landmark centers, radii and offsets in **mesh-local units**.
    Review the resulting shapes and adjust them for the character. Do not assume
    generic presets fit all faces. Existing shape keys must use relative mode,
-   and new shape-key names must not already exist.
+   and new shape-key names must not already exist. To drive a sculpted
+   shape, put `{"name":"Seal","existing":true}` in `expressions`. This
+   entry reuses the named relative key. Omit `pushes` for it. A missing,
+   muted or basis key stops the operation before the new file is saved.
 
 ## Configuration example
 
@@ -140,7 +143,19 @@ In Blender enable one body track and the matching `Voice` tracks on the
 armature and shape keys. Align the WAV at frame 1. To adjust the timing,
 edit the cues and bake to a fresh output file.
 
-Files marked `octorig.speech/1` use a smoothed jaw curve by default.
+Files marked `octorig.speech/1` blend the jaw and expression keys across
+neighboring sounds. The mouth begins preparing for the next sound up to
+85 ms early and retains up to 60 ms of the previous gesture. A brief A
+closure takes priority. Gaps under 80 ms between phones carry the current
+gesture into the next one. Longer pauses use the X pose, including any
+lip weights you set for it.
+
+If the rig has a blink shape, declare it in `expressions` and set
+`"blink": "Blink"` inside `voice` using the exact shape name.
+OctoRig places a fast close and slower release inside pauses of at least
+280 ms, with a minimum interval of two seconds between closures. Omit
+this setting if you already animate the eyes separately.
+
 For lip detail define `voice.poses` for every label used, with your own
 expressions. Use X for rest, A for closed lips (m, b, p), B for narrow
 sounds, C and D for increasingly open vowels, E and F for rounded lips,
@@ -180,6 +195,7 @@ automated Python tests. In Blender 5.2.2, a generated synthetic mesh was rigged,
 its facial tracks were activated through the NLA editor operations, and tests
 confirmed jaw motion, expression values and deformation of mesh vertices.
 A separate check activates the body, jaw and expression tracks together
-using generated speech cues.
+using generated speech cues. The same check runs again using an existing
+jaw and a previously created shape key.
 Artistic quality and performance on diverse real-world models have not been
 visually verified; treat the workflow as experimental.

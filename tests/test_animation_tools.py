@@ -82,6 +82,37 @@ class AnimationTests(unittest.TestCase):
             speech(args)
         self.assertFalse(args.output.exists())
 
+    def test_auto_lips_blend_and_pause_without_losing_closures(self):
+        path = self.root / 'speech.json'
+        cues = [dict(start=0, end=.3, value='C'), dict(start=.34, end=.6, value='D'),
+                dict(start=1.2, end=1.5, value='A')]
+        path.write_text(json.dumps({'schema': 'octorig.speech/1', 'mouthCues': cues}))
+        config = {'blink': 'Blink', 'poses': {
+            'X': {'jaw_degrees': -4, 'expressions': {'Relax': .9}},
+            'C': {'jaw_degrees': 7, 'expressions': {'Wide': 1}},
+            'D': {'jaw_degrees': 14, 'expressions': {'Wide': 0}},
+            'A': {'jaw_degrees': -8, 'expressions': {'Seal': 1}}}}
+        for rate in (24, 30, 60):
+            frames = voice_frames(path, rate, config)
+            edge = frames[round(.34 * rate) - 1]
+            self.assertTrue(0 < edge['expressions']['Wide'] < 1)
+            self.assertGreater(edge['jaw_degrees'], 7)
+            self.assertAlmostEqual(frames[round(.8 * rate)]['jaw_degrees'], -4)
+            self.assertAlmostEqual(frames[round(.8 * rate)]['expressions']['Relax'], .9)
+            peaks = [i / rate for i, f in enumerate(frames) if f['expressions'].get('Blink') == 1]
+            self.assertEqual(len(peaks), 1)
+            self.assertAlmostEqual(peaks[0], .84, delta=1 / rate)
+            self.assertEqual(frames[round(1.2 * rate)]['expressions'], {'Seal': 1})
+            self.assertEqual(frames[-1]['expressions'], {'Relax': .9})
+
+    def test_smoothing_cannot_hide_invalid_expression_weights(self):
+        path = self.root / 'speech.json'
+        cues = [dict(start=0, end=.05, value='C')]
+        path.write_text(json.dumps({'schema': 'octorig.speech/1', 'mouthCues': cues}))
+        for invalid in (1.01, -1, True, None, float('nan')):
+            with self.assertRaises(ValueError):
+                voice_frames(path, 30, {'poses': {'C': {'expressions': {'Wide': invalid}}}})
+
     def test_planted_leg_forward_projection(self):
         upper, lower = np.array([-.05, -.60]), np.array([.05, -.48])
         for shift, height in [(-.1, .05), (.14, .04), (0, .23), (0, 0)]:

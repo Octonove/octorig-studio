@@ -21,6 +21,10 @@ with bpy.context.temp_override(area=area, region=region):
     assert bpy.ops.anim.channels_expand(all=True) == {'FINISHED'}
     assert bpy.ops.anim.channels_select_all(action='SELECT') == {'FINISHED'}
     assert bpy.ops.anim.channels_setting_disable(type='MUTE') == {'FINISHED'}
+if '--reuse' in sys.argv:
+    assert list(keys.key_blocks.keys()) == ['Basis', 'Smile']
+    for owner in (rig, keys):
+        owner.animation_data.nla_tracks['ExpressionTest'].mute = True
 bpy.context.scene.frame_set(1)
 bpy.context.view_layer.update()
 upper0 = rig.pose.bones['Upper'].rotation_quaternion.copy()

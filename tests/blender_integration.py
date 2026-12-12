@@ -106,4 +106,17 @@ talking = work/'speech-and-body.blend'
 run_script('speech', 'octorig/face_blender.py', ['--input', body/'body-motion.blend',
            '--config', voice_path, '--voice', cues, '--output', talking])
 run_script('speech-verify', 'tests/blender_combined_verify.py', ['--speech'], blend=talking)
+voice_config['jaw'] = {'mode': 'existing', 'bone': 'Jaw', 'axis': [1, 0, 0]}
+voice_config['expressions'] = [{'name': 'Smile', 'existing': True}]
+reuse = work/'reuse.json'
+reuse.write_text(json.dumps(voice_config), encoding='utf-8')
+reused = work/'reused-face.blend'
+run_script('reuse', 'octorig/face_blender.py', ['--input', combined_face, '--config', reuse,
+           '--voice', cues, '--output', reused])
+run_script('reuse-verify', 'tests/blender_combined_verify.py', ['--speech', '--reuse'], blend=reused)
+run_script('reuse-missing', 'octorig/face_blender.py', ['--input', body/'body-motion.blend',
+           '--config', reuse, '--voice', cues, '--output', work/'missing.blend'],
+           expected_error='Missing, muted or basis expression')
+assert not (work/'missing.blend').exists()
+run_script('foot-contacts', 'tests/blender_foot_contacts.py')
 print('BLENDER_INTEGRATION_OK', flush=True)

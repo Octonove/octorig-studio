@@ -13,17 +13,23 @@ and two shoulders. Each leg needs a forward toe. Extra control bones or a
 different hierarchy can require a custom profile. On compatible hands the
 punch curls the fingers.
 
-The `approach` action runs for 7.5 seconds at 30 fps. The character advances
-by 38% of the hip-to-ankle height over two steps, settles, opens one hand and
-leans in. Keep its root motion when importing. The other actions stay in
-place. To play `run` over moving ground, advance the character by 1.15 times
-the hip-to-ankle height every 0.8 seconds.
+The `approach` action runs for 7.5 seconds at 30 fps. The character shifts
+weight to one leg before the other swings forward. The hips turn against
+the shoulders, the second step finishes short of the first and one hand
+opens as the character leans in. Keep its root motion on import. The
+pelvis finishes about 44% of the hip-to-ankle height ahead of its start.
 
-For each flexed leg the solver uses thigh and shin lengths projected into
-the YZ plane. It solves the knee and hip for the ankle target, then compensates
-foot pitch. It assumes flat ground. Check soles, knees and transitions on the
-target mesh. Steep terrain, sideways steps and arbitrary custom profiles
-need separate contact adjustments. Unreachable targets stop the bake.
+For this action the solver uses both leg lengths in 3D and recomputes
+the hip and knee against the planted ankle while the pelvis moves sideways.
+It compensates for the ankle rotation to keep a level foot in stance.
+The other actions stay in place and use the forward and vertical plane
+when flexing the legs. For `run`, move the character forward by 1.15 times
+the hip-to-ankle height every 0.8 seconds to match the stance speed.
+
+All presets assume flat ground and use the rest pose as the floor reference.
+Check soles, knees and transitions on the target mesh. Uneven ground and
+custom profiles need separate contact adjustments. Unreachable targets
+stop the bake.
 
 Inspect the generated `profile.json`, edit the poses and bake them again
 with `--profile jobs/hero/profile.json` in place of `--actions …` using
@@ -40,7 +46,9 @@ animations. These are techniques used in the original animation workflow, now
 driven by an explicit mapping and independent of any particular character.
 
 **Status:** profile validation and sampling have automated Python tests. The
-Blender 5.2.2 checks include a synthetic rig and six clips on a 52-bone orc.
+Blender checks reconstruct ankle positions from the sampled leg rotations
+on two synthetic skeletons with different builds. The six clips have
+also been exported on a 52-bone orc in Blender 5.2.2.
 
 ## Example
 
