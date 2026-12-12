@@ -5,7 +5,8 @@ on a copy of a `.blend` file. It does not detect facial anatomy or automatically
 animate an arbitrary face. Choose suitable landmarks, bone names, topology and
 animation values for each character, then inspect the deformation in Blender.
 It preserves unrelated vertex groups and does not weld, cut or re-topologize a
-mesh. It does not infer lip sync from audio.
+mesh. For lip sync, [generate timing data](#automatic-mouth-timing) before
+running the face command.
 
 The implementation draws on the project's earlier face-rig experiments: edge
 distances for a jaw mask, a hinge bone and Gaussian landmark displacements for
@@ -96,7 +97,57 @@ The default values above depend on the orientation of your jaw. This adds
 a muted `Voice` track. Unmute it in the NLA editor, align the corresponding
 audio at frame 1 in your editor and review. Use an isolated, mono or stereo
 PCM16 WAV (8–96 kHz, up to 120 seconds). Loudness drives opening only.
-The tool does not recognize speech, infer phonemes or embed audio.
+Passing a WAV directly to `face` uses its amplitude. Audio stays separate.
+
+## Automatic mouth timing
+
+Use one of these optional local engines with a new output directory.
+Keep the speech isolated from music and effects.
+
+**Spanish text.** Install `piper-tts` (tested with 1.4.1) in the Python
+environment running OctoRig. Choose a trusted voice that reports phoneme
+durations and put its .onnx.json configuration next to the model. The tested
+[davefx medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/davefx/medium)
+also needs the `onnx` package. For that specific model OctoRig reads an
+internal duration output from an in-memory copy, leaving the file intact.
+
+```console
+python -m octorig speech --model voices/es_ES-davefx-medium.onnx --text "¿Me tienes miedo?" --output jobs/spanish
+```
+
+This produces `speech.wav` and `cues.json`. Each synthesized chunk must
+have a matching sample count. Changing playback speed or adding pauses
+requires moving the cues with the sound.
+
+**Recorded voice.** Use a local [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync)
+executable (tested with 1.14.0) and a PCM16 WAV within the limits above.
+Phonetic recognition estimates mouth shapes. Check short consonants by ear.
+This route writes `cues.json` and uses your original WAV for playback.
+
+```console
+python -m octorig speech --rhubarb "PATH_TO_RHUBARB" --input take.wav --output jobs/recording
+```
+
+**Combine with movement.** Start with [a body animation](BODY.md) and a
+face configuration made for that mesh. For recorded speech, replace
+`jobs/spanish` below with `jobs/recording`.
+
+```console
+python -m octorig face --blender "BLENDER" --input jobs/hero/body-motion.blend --config face.json --voice jobs/spanish/cues.json --output jobs/performance.blend
+```
+
+In Blender enable one body track and the matching `Voice` tracks on the
+armature and shape keys. Align the WAV at frame 1. To adjust the timing,
+edit the cues and bake to a fresh output file.
+
+Files marked `octorig.speech/1` use a smoothed jaw curve by default.
+For lip detail define `voice.poses` for every label used, with your own
+expressions. Use X for rest, A for closed lips (m, b, p), B for narrow
+sounds, C and D for increasingly open vowels, E and F for rounded lips,
+G for lip against teeth and H for the l sound. A model with a fixed grin
+or tusks needs its own lip controls and a visual check at each closure.
+
+## Custom cues
 
 For specific shapes, pass `--voice cues.json` with intervals in seconds:
 
@@ -128,5 +179,7 @@ needed. No final animation or collision quality is certified by this tool.
 automated Python tests. In Blender 5.2.2, a generated synthetic mesh was rigged,
 its facial tracks were activated through the NLA editor operations, and tests
 confirmed jaw motion, expression values and deformation of mesh vertices.
+A separate check activates the body, jaw and expression tracks together
+using generated speech cues.
 Artistic quality and performance on diverse real-world models have not been
 visually verified; treat the workflow as experimental.

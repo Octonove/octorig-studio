@@ -1,12 +1,15 @@
 """Verify concurrent body and facial motion in the same synthetic rig."""
+import sys
 import bpy
+
+track = "Voice" if "--speech" in sys.argv else "ExpressionTest"
 
 rig = bpy.data.objects['TestArmature']
 mesh = bpy.data.objects['SyntheticBody']
 keys = mesh.data.shape_keys
 assert rig.animation_data.nla_tracks.get('GentleMotion'), 'Body track missing'
-assert rig.animation_data.nla_tracks.get('ExpressionTest'), 'Jaw track missing'
-assert keys.animation_data.nla_tracks.get('ExpressionTest'), 'Face track missing'
+assert rig.animation_data.nla_tracks.get(track), 'Jaw track missing'
+assert keys.animation_data.nla_tracks.get(track), 'Face track missing'
 area = next(area for area in bpy.context.window.screen.areas if area.type == 'DOPESHEET_EDITOR')
 area.type = 'NLA_EDITOR'
 area.spaces.active.dopesheet.show_only_selected = False

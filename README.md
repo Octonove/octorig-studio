@@ -15,7 +15,7 @@ replace `BLENDER` with the full path to your Blender executable and use a
 new output directory.
 
 ```console
-python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle wave run jump punch --output jobs/hero
+python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle wave run jump punch approach --output jobs/hero
 python -m octorig inspect jobs/hero/body-motion.glb
 ```
 
@@ -79,10 +79,10 @@ Their models, textures and game code stay private.
 - Rigging in stages. Predict a skeleton with UniRig, review it and approve
   its hash before computing skin weights. This requires a separate ML
   environment and checkpoints.
-- [Body animation](docs/BODY.md) with five editable humanoid actions or
+- [Body animation](docs/BODY.md) with six editable humanoid actions or
   custom bone and pose profiles.
 - [Facial controls](docs/FACE.md) with jaw landmarks, expression shapes,
-  WAV-driven jaw motion and timed mouth poses.
+  WAV-driven jaw motion and automatic mouth timing via optional local tools.
 - [Retargeting](docs/RETARGET.md) for identical skeletons or explicitly
   mapped compatible joints.
 - GLB inspection, comparison and a local viewer for existing animations.
@@ -91,8 +91,11 @@ Their models, textures and game code stay private.
   prototypes. No weights or project models are bundled.
 
 **Review before use.** Foot contact, finger placement, skin deformation and
-expressions need an artist's eye. Audio level can drive a jaw. Distinct
-mouth shapes need timing data and a character-specific setup.
+expressions need an artist's eye. The [speech command](docs/FACE.md#automatic-mouth-timing)
+uses Piper to time synthesized Spanish dialogue or Rhubarb to estimate shapes
+from a recording. To combine speech with footsteps and a hand gesture, apply
+the resulting cues to the Blender file with the `approach` action. Adjust lip
+shapes and jaw angles for each character.
 
 ## Install the Python tools
 

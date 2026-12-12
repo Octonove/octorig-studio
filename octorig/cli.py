@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import wave
 from . import __version__
 from .glb import GLB,AssetError
 from .jobs import save_json,sha256,approve_skeleton
@@ -33,6 +34,13 @@ def main(argv=None):
     sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('inspect',help='Validate GLB structure, weights and clips');q.add_argument('asset');q.add_argument('--out')
     q=sub.add_parser('doctor',help='Check Blender, CUDA, software and hashes');q.add_argument('--runtime',required=True);q.add_argument('--out')
+    q=sub.add_parser('speech',help='Extract mouth cues from a WAV or synthesize aligned Spanish speech')
+    mode=q.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--rhubarb',help='Path to Rhubarb Lip Sync')
+    mode.add_argument('--model',help='Local Piper model with phoneme durations')
+    q.add_argument('--text')
+    q.add_argument('--input')
+    q.add_argument('--output',required=True)
     q=sub.add_parser('from-image',help='Experimental local image reconstruction (TripoSR, TripoSG, TRELLIS.2)')
     for name in ('runtime','input','job'):q.add_argument('--'+name,required=True)
     q=sub.add_parser('infer',help='Run UniRig inference in stages');ph=q.add_subparsers(dest='phase',required=True)
@@ -71,6 +79,9 @@ def main(argv=None):
         if a.command=='doctor':
             from .unirig import doctor
             result=doctor(a.runtime)
+        elif a.command=='speech':
+            from .speech import speech
+            result=speech(a)
         elif a.command=='from-image':
             from .from_image import from_image
             result=from_image(a.runtime,a.input,a.job)
@@ -137,7 +148,7 @@ def main(argv=None):
         if getattr(a,'out',None):save_json(a.out,result)
         print(json.dumps(result,ensure_ascii=False,indent=2))
         return 0
-    except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,KeyError,IndexError) as e:
+    except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,KeyError,IndexError,wave.Error,EOFError) as e:
         print('ERROR: '+str(e),file=sys.stderr);return 2
 
 if __name__=='__main__':raise SystemExit(main())

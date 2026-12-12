@@ -4,12 +4,14 @@
 
 The graph-distance weighting and soft Gaussian displacements follow the same
 general techniques used in the project's earlier Blender facial-rig experiments.
-Coordinates, landmarks and animation poses are always supplied by the user.
+The character configuration supplies the coordinates and landmarks.
 """
 import heapq
 import math
 import numbers
 import numpy as np
+
+SPEECH_SCHEMA = "octorig.speech/1"
 
 
 def _vector(value, name):
@@ -70,6 +72,10 @@ def voice_frames(source, fps, settings):
         doc = json.loads(source.read_text(encoding='utf-8-sig'))
         cues = doc.get('mouthCues') if isinstance(doc, dict) else None
         poses = settings.get('poses')
+        automatic = isinstance(doc, dict) and doc.get('schema') == SPEECH_SCHEMA
+        if automatic and 'poses' not in settings:
+            poses = {key: {'jaw_degrees': closed + amount * (opened - closed)}
+                     for key, amount in zip('XABCDEFGH', (0, 0, .23, .62, 1, .6, .32, .12, .39))}
         if not isinstance(cues, list) or not cues or not isinstance(poses, dict):
             raise ValueError('Timed mouthCues require a voice.poses mapping')
         last = 0
@@ -82,13 +88,25 @@ def voice_frames(source, fps, settings):
             value = _name(cue.get('value'), 'cue value')
             if not last <= start < end <= 120 or not isinstance(poses.get(value), dict):
                 raise ValueError('Overlapping, out-of-range or unmapped mouth cue: ' + value)
-            for i in range(len(frames), round(end * fps)):
-                pose = poses[value] if i >= round(start * fps) else {}
+            first, stop = round(start * fps), round(end * fps)
+            if automatic and value == 'A' and first == stop and first < 120 * fps:
+                stop += 1
+            for i in range(len(frames), stop):
+                pose = poses[value] if i >= first else {}
                 frames.append({'frame': i + 1, 'jaw_degrees': pose.get('jaw_degrees', closed),
                                'expressions': pose.get('expressions', {})})
             last = end
         if not frames:
             raise ValueError('Mouth cues shorter than one frame')
+        if automatic:
+            # Blend both sides of each gesture while retaining brief lip closures.
+            values = [f['jaw_degrees'] for f in frames]
+            for i, frame in enumerate(frames):
+                angle = _number(values[i], 'jaw_degrees')
+                if angle != closed:
+                    before = values[i-1] if i else closed
+                    after = values[i+1] if i+1 < len(values) else closed
+                    frame['jaw_degrees'] = .64 * angle + .18 * (_number(before, 'jaw_degrees') + _number(after, 'jaw_degrees'))
     else:
         raise ValueError('Expected .wav or .json')
     frames.append({'frame': len(frames) + 1, 'jaw_degrees': closed})

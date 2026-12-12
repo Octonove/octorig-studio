@@ -1,8 +1,24 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build a reviewable body profile for a simple forward-facing FK humanoid."""
-from math import atan2, cos, degrees, radians, sin, tau
+from math import acos, atan2, cos, degrees, hypot, radians, sin, tau
 
-ACTIONS = {"idle": 2, "wave": 2, "run": .8, "jump": 1.2, "punch": 1}
+ACTIONS = {"idle": 2, "wave": 2, "run": .8, "jump": 1.2, "punch": 1, "approach": 7.5}
+
+
+def planted_leg(upper, lower, shift, height):
+    """Solve a two-link leg in the sagittal plane, using rest offsets (Y, Z)."""
+    a, b = hypot(*upper), hypot(*lower)
+    y = upper[0] + lower[0] + shift
+    z = upper[1] + lower[1] + height
+    reach = hypot(y, z)
+    if min(a, b) < 1e-6 or reach < 1e-6 or not abs(a-b)-1e-5 <= reach <= a+b+1e-5:
+        raise ValueError("Foot target out of reach. Use a mapped profile.")
+    angle = atan2(y, -z)
+    bend = acos(max(-1, min(1, (reach*reach-a*a-b*b)/(2*a*b))))
+    hip = angle - atan2(b*sin(bend), a+b*cos(bend))
+    thigh = hip - atan2(upper[0], -upper[1])
+    shin = hip + bend - atan2(lower[0], -lower[1])
+    return degrees(thigh), degrees(shin - thigh)
 
 
 def humanoid(bones):
@@ -74,8 +90,11 @@ def preset_profile(bones, actions):
                 rig[key] = joint
     height = rig["hips"].head_local.z
     leg = height - sum(rig["foot" + s].head_local.z for s in "LR") / 2
+    segments = {}
     drops = {}
     for side in "LR":
+        segments[side] = [(rig[b + side].head_local - rig[a + side].head_local)[1:]
+                          for a, b in (("thigh", "shin"), ("shin", "foot"))]
         for a, b in (("arm", "elbow"), ("elbow", "hand")):
             v = rig[b + side].head_local - rig[a + side].head_local
             drops[a + side] = degrees(atan2(abs(v.x), -v.z))
@@ -93,30 +112,63 @@ def preset_profile(bones, actions):
         bend = bell(.02, .32) + bell(.72, .98)
         raise_arm = min(1, t / .22, (1 - t) / .23)
         raise_arm = raise_arm ** 2 * (3 - 2 * raise_arm)
-        if action == "run":
+        travel = roll = 0
+        def ease(a, b):
+            u = max(0, min(1, (t-a)/(b-a)))
+            return u*u*(3-2*u)
+
+        if action == "approach":
+            # Two strides, a pause, an open-hand gesture, then lean in.
+            steps = (ease(.035, .124), ease(.24, .343))
+            travel = .38 * leg * (ease(.005, .17) + ease(.195, .385)) / 2
+            shift = bell(.005, .16) - bell(.19, .37)
+            gesture = ease(.385, .535) - ease(.69, .845)
+            lean = 6 + 8*bell(.12, .32) + 10*bell(.64, .94)
+            twist = -9*shift + 11*gesture - 6*bell(.745, .995)
+            roll = 7*shift - 3*gesture
+            lift = -leg*(.044 + .022*(bell(.106, .179)+bell(.32, .397)) + .019*bell(.62,.95))
+        elif action == "run":
+            lift = -leg*(.092 + .024*cos(2*tau*(t-.1)))
             lean, twist = 12, 11 * turn
         elif action == "jump":
             lean = 4 + 24 * bend - 6 * air
-            lift = leg * .46 * air
+            lift = leg * (.46 * air - .18 * bend)
         elif action == "punch":
             twist, lean = -24 * wind + 32 * hit, 3 + 8 * hit
+            lift = -leg * .035 * wind
         elif action == "wave":
             look, twist = -8 * raise_arm, -6 * raise_arm
-        frame = {"chest": {"rotation": [lean, 0, twist]},
+        frame = {"chest": {"rotation": [lean, roll, twist]},
                  "head": {"rotation": [-lean * .65, look, -twist * .75]}}
+        if action == "approach":
+            frame["head"]["rotation"] = [-.78*lean + 6*bell(.18,.31) - 5*bell(.37,.54) + 4*bell(.76,.88),
+                                          -roll + 8*bell(.17,.43) - 5*bell(.69,.98), -.89*twist]
         curl = {"punch": .95, "run": .64, "wave": 0}.get(action, .23)
         for key, angle in fingers.items():
-            frame[key] = {"rotation": [0, angle * curl, 0]}
-        offsets = []
+            amount = .32-.28*gesture if action == "approach" and key.startswith("digitR") else curl
+            frame[key] = {"rotation": [0, angle * amount, 0]}
         for side, sign in (("L", 1), ("R", -1)):
             swing, spread, flex, wave = -5, 24, -12, 0
-            thigh, knee, toe = 0, 0, 0
-            if action == "run":
-                swing, flex, spread = 45 * sign * turn, -63 + 13 * sign * turn, 16
-                thigh = -14 - 44 * sign * turn
-                knee = 22 + 60 * max(0, sign * cos(tau * t))
+            shift_y = clearance = toe = 0
+            if action == "approach":
+                progress = steps[0 if side == "L" else 1]
+                shift_y = travel - .38*leg*progress
+                clearance = .105*leg*sin(progress*tau/2)
+                swing, flex = -9 + sign*18*shift, -18 - 6*sign*shift
+                if side == "R":
+                    swing -= 24*gesture
+                    flex -= 48*gesture
+                    spread += 11*gesture
+            elif action == "run":
+                phase = (t + (0 if side == "L" else .5)) % 1
+                recovery = max(0, (phase-.4)/.6)
+                shift_y = leg*(1.15*(phase-.2) - 1.15*recovery**2*(3-2*recovery))
+                clearance = leg*.34*sin(recovery*tau/2)**2
+                swing, flex, spread = -30 - 41*sign*cos(tau*(t-.04)), -62 + 11*sign*turn, 16
+                toe = 35*sin(recovery*tau/2)**2
             elif action == "jump":
-                thigh, knee = -36 * bend - 25 * air, 72 * bend + 50 * air
+                clearance = leg * .56 * air
+                shift_y = leg * .13 * air
                 swing, flex = 40 * bend - 109 * air, -12 - 15 * bend
                 toe = 16 * air
             elif action == "wave" and side == "L":
@@ -127,7 +179,7 @@ def preset_profile(bones, actions):
                 reach = hit if side == "R" else 0
                 swing, flex = -39 - 58 * reach + 17 * wind, -80 + 78 * reach
                 spread = 18 - 12 * reach
-                thigh, knee = -12 * wind, 24 * wind
+            thigh, knee = planted_leg(*segments[side], shift_y, clearance - lift) if shift_y or clearance != lift else (0, 0)
             def arm_turn(part, pitch, roll):
                 return (Matrix.Rotation(radians(pitch), 3, 'X') @
                         Matrix.Rotation(radians(sign * (drops[part + side] - roll)), 3, 'Y'))
@@ -139,21 +191,7 @@ def preset_profile(bones, actions):
                                  ("thigh", [thigh, 0, 0]), ("shin", [knee, 0, 0]),
                                  ("foot", [toe - thigh - knee, 0, 0])):
                 frame[role + side] = {"rotation": angles}
-            # Forward kinematics of the two leg segments in the sagittal plane.
-            delta = 0
-            for a, b, angle in (("thigh", "shin", thigh), ("shin", "foot", thigh + knee)):
-                segment = rig[b + side].head_local - rig[a + side].head_local
-                delta += segment.z * (cos(radians(angle)) - 1) + segment.y * sin(radians(angle))
-            offsets.append(delta)
-        if action == "run":
-            # Limit toe drop to the free ankle's height above the supporting foot.
-            for side, offset in zip("LR", offsets):
-                foot = rig["foot" + side]
-                length = max((c.head_local - foot.head_local).length for c in foot.children)
-                pitch = frame["foot" + side]["rotation"]
-                toe = 38 * max(0, (1 if side == "L" else -1) * cos(tau * t))
-                pitch[0] += min(toe, degrees(atan2(offset - min(offsets), length)))
-        frame["hips"] = {"translation": [0, 0, lift - min(offsets)]}
+        frame["hips"] = {"translation": [0, -travel, lift]}
         return frame
 
     profile = {"schema": "octorig.body-motion/1", "fps": 30,
@@ -162,7 +200,7 @@ def preset_profile(bones, actions):
         length = ACTIONS[action]
         count = round(30 * length)
         poses = [{"phase": i / count, "bones": pose(action, i / count)} for i in range(count)]
-        poses.append({"phase": 1, "bones": pose(action, 0)})
+        poses.append({"phase": 1, "bones": pose(action, 1 if action == "approach" else 0)})
         profile["clips"].append({"name": action, "duration_seconds": length, "poses": poses,
                                  "loop": action in ("idle", "run")})
     return profile

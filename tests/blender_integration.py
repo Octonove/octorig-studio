@@ -93,4 +93,17 @@ combined_face = work/'body-and-face.blend'
 run_script('combined-face', 'octorig/face_blender.py', ['--input', body/'body-motion.blend',
            '--config', combined_config, '--output', combined_face])
 run_script('combined-verify', 'tests/blender_combined_verify.py', blend=combined_face)
+voice_config = json.loads(combined_config.read_text(encoding='utf-8'))
+voice_config['clips'] = []
+voice_config['voice'] = {'poses': {'A': {'jaw_degrees': 0},
+                                   'D': {'jaw_degrees': 12, 'expressions': {'Smile': 1}}}}
+voice_path = work/'voice-config.json'
+voice_path.write_text(json.dumps(voice_config), encoding='utf-8')
+cues = work/'timed-speech.json'
+cues.write_text(json.dumps({'schema': 'octorig.speech/1', 'mouthCues': [
+    {'start': 0, 'end': .18, 'value': 'A'}, {'start': .18, 'end': .8, 'value': 'D'}]}))
+talking = work/'speech-and-body.blend'
+run_script('speech', 'octorig/face_blender.py', ['--input', body/'body-motion.blend',
+           '--config', voice_path, '--voice', cues, '--output', talking])
+run_script('speech-verify', 'tests/blender_combined_verify.py', ['--speech'], blend=talking)
 print('BLENDER_INTEGRATION_OK', flush=True)

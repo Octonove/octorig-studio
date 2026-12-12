@@ -8,7 +8,8 @@ import numpy as np
 
 from test_core import TEST_TMP
 from octorig.face_math import voice_frames
-from octorig.motion_presets import humanoid
+from octorig.motion_presets import humanoid, planted_leg
+from octorig.speech import aligned_cues, mouth_shape, speech
 
 
 class AnimationTests(unittest.TestCase):
@@ -48,6 +49,51 @@ class AnimationTests(unittest.TestCase):
             path.write_text(json.dumps({'mouthCues': cues}))
             with self.assertRaises(ValueError):
                 voice_frames(path, 30, poses)
+
+    def test_spanish_phonemes_preserve_gaps_stress_and_sentence_offset(self):
+        self.assertEqual(''.join(map(mouth_shape, 'mpbflaeiou?')), 'AAAGHDCBEFX')
+        phones = [SimpleNamespace(phoneme=p, num_samples=n)
+                  for p, n in [('^', 20), ('m', 10), ('\u02c8', 7), ('a', 13), ('$', 15)]]
+        self.assertEqual(aligned_cues(phones, 1000, 100), [
+            {'start': .12, 'end': .13, 'phone': 'm', 'value': 'A'},
+            {'start': .13, 'end': .15, 'phone': 'a', 'value': 'D'}])
+        with self.assertRaises(ValueError):
+            aligned_cues(phones, 0)
+        phones[-1].num_samples = -1
+        with self.assertRaises(ValueError):
+            aligned_cues(phones, 1000)
+
+    def test_brief_closure_and_custom_voice(self):
+        path = self.root / 'speech.json'
+        cues = [dict(start=0, end=.1, value='D'), dict(start=.1, end=.11, value='A'),
+                dict(start=.11, end=.3, value='D')]
+        path.write_text(json.dumps({'schema': 'octorig.speech/1', 'mouthCues': cues}))
+        keys = voice_frames(path, 30, {'rest': -10, 'open': 8})
+        self.assertEqual(len(keys), 10)
+        self.assertEqual(keys[3]['jaw_degrees'], -10)
+        self.assertAlmostEqual(keys[5]['jaw_degrees'], 8)
+        self.assertLess(keys[4]['jaw_degrees'], keys[5]['jaw_degrees'])
+        poses = {'A': {'expressions': {'Seal': .9}}, 'D': {'jaw_degrees': 15}}
+        self.assertEqual(voice_frames(path, 30, {'poses': poses})[3]['expressions'], {'Seal': .9})
+
+    def test_empty_script_rejected_before_output(self):
+        args = SimpleNamespace(model=__file__, text='  ', input=None, output=self.root/'empty')
+        with self.assertRaisesRegex(ValueError, 'model'):
+            speech(args)
+        self.assertFalse(args.output.exists())
+
+    def test_planted_leg_forward_projection(self):
+        upper, lower = np.array([-.05, -.60]), np.array([.05, -.48])
+        for shift, height in [(-.1, .05), (.14, .04), (0, .23), (0, 0)]:
+            thigh, knee = planted_leg(upper, lower, shift, height)
+            a, b = np.radians([thigh, thigh+knee])
+            def rotate(segment, angle):
+                c, s = np.cos(angle), np.sin(angle)
+                return np.array([[c, -s], [s, c]]) @ segment
+            np.testing.assert_allclose(rotate(upper, a) + rotate(lower, b),
+                                       upper + lower + [shift, height], atol=1e-8)
+        with self.assertRaisesRegex(ValueError, 'reach'):
+            planted_leg(upper, lower, 0, -.2)
 
     def test_automatic_roles_need_unambiguous_limbs(self):
         def joint(x, z, *children, y=0):

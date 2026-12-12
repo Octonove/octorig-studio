@@ -1,9 +1,9 @@
 # Body animation
 
-## Five actions for simple humanoids
+## Six actions for simple humanoids
 
 ```console
-python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle run jump wave punch --output jobs/hero
+python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle run jump wave punch approach --output jobs/hero
 ```
 
 Use a new folder. Choose one or more distinct names. In Blender coordinates,
@@ -11,7 +11,19 @@ the character must face −Y with Z up in an A or T pose. The matcher follows a
 single root to the hips, two legs and spine, then a chest fork with a neck
 and two shoulders. Each leg needs a forward toe. Extra control bones or a
 different hierarchy can require a custom profile. On compatible hands the
-punch curls the fingers. These clips use forward kinematics and run in place.
+punch curls the fingers.
+
+The `approach` action runs for 7.5 seconds at 30 fps. The character advances
+by 38% of the hip-to-ankle height over two steps, settles, opens one hand and
+leans in. Keep its root motion when importing. The other actions stay in
+place. To play `run` over moving ground, advance the character by 1.15 times
+the hip-to-ankle height every 0.8 seconds.
+
+For each flexed leg the solver uses thigh and shin lengths projected into
+the YZ plane. It solves the knee and hip for the ankle target, then compensates
+foot pitch. It assumes flat ground. Check soles, knees and transitions on the
+target mesh. Steep terrain, sideways steps and arbitrary custom profiles
+need separate contact adjustments. Unreachable targets stop the bake.
 
 Inspect the generated `profile.json`, edit the poses and bake them again
 with `--profile jobs/hero/profile.json` in place of `--actions …` using
@@ -28,7 +40,7 @@ animations. These are techniques used in the original animation workflow, now
 driven by an explicit mapping and independent of any particular character.
 
 **Status:** profile validation and sampling have automated Python tests. The
-Blender 5.2.2 checks include a synthetic rig and five clips on a 52-bone orc.
+Blender 5.2.2 checks include a synthetic rig and six clips on a 52-bone orc.
 
 ## Example
 

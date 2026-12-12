@@ -4,7 +4,7 @@ The root `LICENSE` applies to original code without a different license header.
 The following components retain their own licenses and notices:
 
 - `octorig/prepare_mesh.py`, `retarget.py`, `body_motion.py`, `motion_presets.py`,
-  `body_blender.py`, `face_math.py` and `face_blender.py` are
+  `body_blender.py`, `face_math.py`, `speech.py` and `face_blender.py` are
   GPL-3.0-or-later. Their headers identify the license, reproduced in
   `LICENSES/GPL-3.0-or-later.txt`. Blender is a separate GPL-licensed program.
 - `vendor/unirig` is an adapted copy of [UniRig](https://github.com/VAST-AI-Research/UniRig),
@@ -22,6 +22,9 @@ The following components retain their own licenses and notices:
   `vendor/unirig/src/model/flash-attention-LICENSE`.
 - The viewer contains [Three.js](https://threejs.org/) under MIT; its license
   is `viewer/vendor/three/LICENSE`.
+- Speech timing optionally uses [Piper](https://github.com/OHF-Voice/piper1-gpl),
+  [ONNX](https://onnx.ai/) and [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync).
+  Install these separately and check the license of the voice you choose.
 - [NumPy](https://numpy.org/) and other runtime dependencies are installed
   separately and retain their own licenses.
 
