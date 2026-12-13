@@ -9,7 +9,7 @@ on your machine without an OctoRig account or a paid generation service.
 
 [![Lucio smirks, jumps over a barrel and faces a spring-loaded training dummy. Open the full scene with English audio.](docs/media/lucio.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)
 
-**[Best of Three · English audio · 21 seconds · MP4](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)** · [Make a character speak locally](docs/FACE.md#direct-a-local-voice)
+**[Best of Three · English audio · 21 seconds · MP4](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)**
 
 Watch the moment Lucio says “Hey!” and the pause before he asks for a rematch.
 We reused the Brawliseum character and its movement clips. OctoRig sampled
@@ -18,14 +18,26 @@ on a local GPU, estimated mouth shapes with Rhubarb and adjusted them by hand
 for the close-ups. The choreography, mechanical opponent, lighting, cameras
 and final mix are specific to this scene. Blender rendered the 15 shots.
 
+**[Try the voice workflow](docs/FACE.md#direct-a-local-voice)** · Install
+`.[voice]`, download the Qwen3-TTS CustomVoice weights and unpack Rhubarb.
+Generate a line and its mouth timings before you have a model. To animate
+your own face, use named mouth shapes or a configured Blender jaw.
+
 ## Animate a rigged GLB
 
-![Three views of a single orc waving, running in place and jumping](docs/media/orc-actions.gif)
+[![The orc shifts his weight to wave, runs in place and lands a jump on a stone platform.](docs/media/orc-actions.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/orc-actions.mp4)
 
-Three clips from the same 52-bone rig, baked with the built-in actions and
-rendered in Blender. After [installing the tools](#install-the-python-tools),
-replace `BLENDER` with the full path to your Blender executable and use a
-new output directory.
+**[Watch all three actions at 30 fps · silent MP4](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/orc-actions.mp4)** · [Timing and ground speed](docs/BODY.md#six-actions-for-simple-humanoids)
+
+One 52-bone rig, three built-in actions. Watch the wrist turn after the
+elbow rises, the heels lift as the feet roll forward, and the knees bend
+to take the landing. The running clip stays in place. The floor moves
+beneath it in this render. Blender Cycles adds the set, lighting and
+volume-preserving skinning.
+
+After [installing the tools](#install-the-python-tools), supply a compatible
+rigged `hero.glb`, the full path to Blender and an unused output directory.
+The character assets are private. The motion presets ship with OctoRig.
 
 ```console
 python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle wave run jump punch approach --output jobs/hero

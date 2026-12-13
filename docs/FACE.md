@@ -109,19 +109,78 @@ Keep the speech isolated from music and effects.
 
 ### Direct a local voice
 
-For expressive dialogue, use the optional
-[Qwen3-TTS 1.7B CustomVoice model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)
-and [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync).
-Keep the core install lightweight by using a separate Python environment.
-Install a matching pair of [PyTorch and torchaudio](https://pytorch.org/get-started/locally/)
-for your hardware, then run `python -m pip install -e ".[voice]"` from the repository root.
-Download the complete CustomVoice folder, including its `speech_tokenizer` subfolder,
-before going offline. Replace the model folder and executable paths below.
-No voice cloning, cloud API, or automatic weight download is needed.
+**First result** — a spoken line in `speech.wav` and timed mouth shapes in
+`cues.json`. This step works before you have a character. The optional
+`voice` extra installs the Qwen runtime. The [CustomVoice weights](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)
+and [Rhubarb executable](https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0)
+are separate downloads. Once installed, generation and timing run locally.
+
+#### 1. Set up the voice environment
+
+Start at the repository root in an activated, clean Python 3.11 environment.
+Keep this environment separate from UniRig. For a compatible NVIDIA driver
+on Windows or Linux, the following matches the [PyTorch build](https://pytorch.org/get-started/previous-versions/)
+we used. For other hardware, replace the first command with the matching
+[torch and torchaudio pair](https://pytorch.org/get-started/locally/).
 
 ```console
-python -m octorig speech --qwen "models/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Ryan --language English --text "Best of three?" --instruct "Sheepish, out of breath, asking for another chance." --seed 13 --output jobs/rematch
+python -m pip install torch==2.7.0 torchaudio==2.7.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -e ".[voice]"
+python -m pip check
+python -c "import torch, torchaudio, qwen_tts; print(torch.__version__, torch.cuda.is_available())"
 ```
+
+A final `True` means CUDA is available. Otherwise the command uses the CPU.
+OctoRig uses PyTorch SDPA, so FlashAttention is optional.
+
+#### 2. Download once
+
+Use the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli)
+installed with the voice dependencies. Keep the entire folder, including
+`speech_tokenizer/`, in the ignored `.local/` directory.
+
+```console
+hf download Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice --local-dir .local/Qwen3-TTS-12Hz-1.7B-CustomVoice
+```
+
+Extract the Rhubarb archive for your OS with its resources intact. Replace
+`PATH_TO_RHUBARB` below with the path to the executable, including
+`rhubarb.exe` on Windows. The model path is a **directory**. Use the
+1.7B CustomVoice model to direct a preset speaker with `--instruct`.
+
+#### 3. Make the first take
+
+```console
+python -m octorig speech --qwen ".local/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Ryan --language English --text "Best of three?" --instruct "Sheepish, out of breath, asking for another chance." --seed 13 --output jobs/rematch
+```
+
+Listen to `jobs/rematch/speech.wav` and open `jobs/rematch/cues.json`.
+Each entry in `mouthCues` gives a start and end in seconds and a shape
+label. A fresh take needs a new output directory.
+
+#### 4. Put the voice on a character
+
+- **GLB with facial morphs.** Use the [mouth profile](#speech-on-a-glb-clip)
+  below. Match the mesh node and expression names to your model. Use
+  `inspect` to find the body clip name and check that its duration covers
+  the line and a short return to rest. Adapt `hero.glb`, `Greeting` and
+  `mouth.json` before running the commands.
+- **Blender with a configured face.** Follow [Combine with movement](#combine-with-movement)
+  using `jobs/rematch/cues.json` as the voice file and align the WAV to frame 1.
+- **Body rig only.** Prepare [jaw controls and expressions](#inputs-and-preparation)
+  first. The included `examples/wave.glb` checks body animation only.
+
+```console
+python -m octorig inspect hero.glb
+python -m octorig lip-sync hero.glb --clip Greeting --profile mouth.json --cues jobs/rematch/cues.json --fps 30 --output jobs/speaking.glb
+python -m octorig inspect jobs/speaking.glb
+```
+
+The GLB contains the animation. Play the separate WAV from time zero.
+The character mesh, acting adjustments, lighting, cameras and soundtrack of
+*Best of Three* belong to that production. Bring your own rig to this workflow.
+
+#### 5. Direct a scene
 
 For a scene, save a UTF-8 JSON list as `lines.json`. Each start is in seconds
 from frame zero. Direct the actor separately for each line.
@@ -137,7 +196,7 @@ from frame zero. Direct the actor separately for each line.
 ```
 
 ```console
-python -m octorig speech --qwen "models/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Ryan --language English --script lines.json --seed 37 --output jobs/scene
+python -m octorig speech --qwen ".local/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Ryan --language English --script lines.json --seed 37 --output jobs/scene
 ```
 
 Choose an unused directory. Play `speech.wav` in sync from zero and use
@@ -182,7 +241,9 @@ This route writes `cues.json` and uses your original WAV for playback.
 python -m octorig speech --rhubarb "PATH_TO_RHUBARB" --input take.wav --output jobs/recording
 ```
 
-**Combine with movement.** Start with [a body animation](BODY.md) and a
+### Combine with movement
+
+Start with [a body animation](BODY.md) and a
 face configuration made for that mesh. For recorded speech, replace
 `jobs/spanish` below with `jobs/recording`.
 

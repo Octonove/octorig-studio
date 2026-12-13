@@ -19,12 +19,24 @@ the shoulders, the second step finishes short of the first and one hand
 opens as the character leans in. Keep its root motion on import. The
 pelvis finishes about 44% of the hip-to-ankle height ahead of its start.
 
-For this action the solver uses both leg lengths in 3D and recomputes
-the hip and knee against the planted ankle while the pelvis moves sideways.
-It compensates for the ankle rotation to keep a level foot in stance.
-The other actions stay in place and use the forward and vertical plane
-when flexing the legs. For `run`, move the character forward by 1.15 times
-the hip-to-ankle height every 0.8 seconds to match the stance speed.
+The same 3D leg solver handles `approach`, `wave`, `run` and `jump`.
+It computes each knee relative to a target ankle while the hips shift,
+pitch and rotate. A planted sole stays level until the foot rolls forward.
+
+| Clip | Duration at 30 fps | What to check in Blender |
+| --- | --- | --- |
+| `wave` | 2.4 s · 72 frames | The weight shifts before the left elbow rises. The wrist follows the forearm. With mapped fingers the palm turns out. Both boots stay planted. |
+| `run` | 0.8 s · 24 frames | The shoulders counter the hips. Each foot rolls off the toe, folds up and swings forward. Both feet clear the ground between strides. |
+| `jump` | 1.6 s · 48 frames | The arms sweep back before takeoff. One knee leads in flight. Both feet land before the torso recovers. |
+
+**Matching the run to the ground.** The clip runs in place. Move the
+character forward by **2.4 times the hip-to-ankle height per cycle**.
+For a one-metre hip-to-ankle height, that is 3 m/s. Measure from the hips
+to the mean ankle height in the rest pose. The toe roll uses the forward
+toe joint plus a shoe allowance of 9.5% of that height. Check unusually
+long or short footwear in side view. The exported final key closes the
+loop. When rendering a 24-frame cycle starting at frame 1, use frames 1–24
+and leave the repeated key at 25 out of the video.
 
 All presets assume flat ground and use the rest pose as the floor reference.
 Check soles, knees and transitions on the target mesh. Uneven ground and
