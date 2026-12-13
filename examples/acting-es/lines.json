@@ -1,0 +1,27 @@
+[
+  {
+    "start": 0,
+    "text": "¡Yo no tengo miedo!",
+    "instruct": "Native European Spanish from Madrid, a young man in an animated comedy. Brag loudly with a big grin, full of swagger. Emphasise YO and land the last word with absolute confidence."
+  },
+  {
+    "start": 6,
+    "text": "¿Qué león?",
+    "instruct": "Native European Spanish from Madrid, a young man in an animated comedy. Abruptly taken aback, nervous, a short incredulous question with a rising pitch."
+  },
+  {
+    "start": 11,
+    "text": "Yo no tengo miedo.",
+    "instruct": "Native European Spanish from Madrid, a young man in an animated comedy. Whisper the entire line in a very soft, breathy, barely audible stage whisper so you do not wake the lion. Hushed and close to the microphone."
+  },
+  {
+    "start": 17,
+    "text": "Yo... no tengo miedo.",
+    "instruct": "Native European Spanish from Madrid, a young man in an animated comedy. Absolutely terrified, your voice trembles and cracks with fright. Hesitate after the first word. Sound close to tears."
+  },
+  {
+    "start": 25,
+    "text": "Oye, ¿dónde está la puerta?",
+    "instruct": "Native European Spanish from Madrid, a young man in an animated comedy. A nervous urgent question, breathless in a hurry, very natural Spanish."
+  }
+]
