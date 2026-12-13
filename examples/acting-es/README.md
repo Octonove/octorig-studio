@@ -4,6 +4,8 @@ Prueba «Yo no tengo miedo» con tu personaje. Primero presume delante del micr�
 
 Este ejemplo reúne el guion usado para las pruebas de voz de Lucio y las marcas de boca ajustadas a mano para esas tres tomas. Puedes usar los archivos con otro personaje. Las expresiones, el movimiento del cuerpo, la cámara y la mezcla se trabajan aparte.
 
+Para montar la escena larga con las dos voces, prepara el entorno del apartado 1 y pasa a los [apartados 4](#4-dale-al-director-una-voz-de-españa) y [5](#5-interpreta-la-escena-de-23-segundos).
+
 ## 1. Dirige la voz
 
 Desde la raíz del repositorio, prepara [el entorno de voz, los pesos locales de Qwen3-TTS CustomVoice 1.7B y Rhubarb](../../docs/FACE.md#direct-a-local-voice). Sustituye `PATH_TO_RHUBARB` por la ruta del ejecutable. Elige carpetas de salida nuevas. Para montar los fragmentos necesitas también FFmpeg.
@@ -65,4 +67,43 @@ ffmpeg -n -i jobs/director-1/speech.wav -i jobs/director-2/speech.wav -filter_co
 
 Coloca `jobs/director.wav` en una pista aparte desde el segundo cero. Para repetir el diálogo largo, coloca las tomas originales 1, 3 y 4 del personaje a 0,25, 6,75 y 14,25 s. Deja hueco para que termine cada aviso. Si cambias el texto, ajusta los retardos de `adelay` en milisegundos. Para animar la boca usa solo la voz aislada del personaje y vuelve a calcular las marcas de esa pista. Las marcas de 8,5 s del apartado 3 corresponden al montaje corto.
 
-Los dos archivos JSON de este ejemplo se ofrecen bajo la licencia MIT del repositorio. El personaje, las voces grabadas y los pesos de los modelos no se distribuyen aquí.
+## 5. Interpreta la escena de 23 segundos
+
+Para este montaje mantenemos la misma voz de Lucio al presumir, susurrar y perder la calma. La pista del director del apartado 4 encaja en los silencios. Puedes probar la escena con tu propio personaje.
+
+**Dale al actor una frase de entrada.** En la primera toma le pedimos «¡Qué dices, hombre! ¡Yo no tengo miedo!». En la segunda, «Silencio, por favor… Yo no tengo miedo». Corta las frases de entrada después de grabar. Escucha cómo cambia el arranque de «yo» aunque las palabras que quedan sean las mismas.
+
+Buscamos una entonación de España. Aiden es una voz sintética multilingüe y el acento puede variar entre tomas. Escucha en especial la pronunciación de «yo», la pausa antes de «no» y la pregunta final.
+
+### Genera y elige
+
+Usa el entorno del apartado 1. Los dos guiones conservan las pruebas previas a cada toma elegida porque la semilla se aplica al guion completo. Puedes leer [las indicaciones para la cabina](cabina-es.json) y [las del miedo](miedo-es.json) antes de generar.
+
+```console
+python -m octorig speech --qwen ".local/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Aiden --language Spanish --script examples/acting-es/cabina-es.json --seed 129 --output jobs/lucio-tomas
+python -m octorig speech --qwen ".local/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Aiden --language Spanish --script examples/acting-es/miedo-es.json --seed 2635 --output jobs/lucio-miedo
+```
+
+### Monta la voz aislada
+
+Comprueba los cortes en cada `speech.wav` antes de usar este montaje. Adapta `atrim` a tus grabaciones si difieren, mantén el principio de cada consonante y asegúrate de que las réplicas no se pisan. Los retardos de `adelay` van en milisegundos. La referencia usa estas posiciones.
+
+| Interpretación | Pista y línea | Recorte en segundos | Entrada en escena |
+| --- | --- | --- | --- |
+| Seguro de sí mismo | Cabina 1 | 1,34–2,40 | 0,25 s |
+| Sin despertar al león | Cabina 2 | 9,65–11,20 | 6,75 s |
+| Asustado | Miedo 7 | 45,26–48,40 | 14,25 s |
+| «Vale… ¿y por dónde se sale de aquí?» | Cabina 4 | 22,00–22,62 y 22,86–24,65 | 19,75 s |
+
+```console
+ffmpeg -n -i jobs/lucio-tomas/speech.wav -i jobs/lucio-miedo/speech.wav -filter_complex "[0:a]asplit=4[a][b][d][e];[a]atrim=start=1.34:end=2.40,asetpts=PTS-STARTPTS,adelay=250:all=1[seguro];[b]atrim=start=9.65:end=11.20,asetpts=PTS-STARTPTS,adelay=6750:all=1[bajo];[1:a]atrim=start=45.26:end=48.40,asetpts=PTS-STARTPTS,adelay=14250:all=1[miedo];[d]atrim=start=22:end=22.62,asetpts=PTS-STARTPTS[vale];[e]atrim=start=22.86:end=24.65,asetpts=PTS-STARTPTS[pregunta];[vale][pregunta]concat=n=2:v=0:a=1,adelay=19750:all=1[salida];[seguro][bajo][miedo][salida]amix=inputs=4:normalize=0,apad=whole_dur=23[voz]" -map "[voz]" -c:a pcm_s16le jobs/lucio-23s.wav
+python -m octorig speech --rhubarb "PATH_TO_RHUBARB" --input jobs/lucio-23s.wav --output jobs/lucio-fonemas
+```
+
+Pon `jobs/lucio-23s.wav` y, si lo generaste, `jobs/director.wav` en canales separados desde el segundo cero. Para animar a Lucio usa solo `jobs/lucio-fonemas/cues.json`. En la pausa larga de la tercera toma deja que se note la respiración.
+
+### Revisa la eme de «miedo»
+
+Compara las marcas automáticas con [las 69 marcas revisadas para los 23 s](cues-23s.json). En estas tomas los labios se cierran de 0,74 a 0,83 s, de 7,59 a 7,70 s y de 16,50 a 16,60 s. A 24 fotogramas por segundo, contando desde cero, comprueba los fotogramas 19, 184 y 397. Si tu voz cambia, mueve los cierres para que coincidan con el sonido y revisa también la **p** de «por». Las marcas cortas del apartado 3 solo sirven para aquel corte de 8,5 segundos.
+
+Los archivos JSON de este ejemplo se ofrecen bajo la licencia MIT del repositorio. El personaje, las voces grabadas y los pesos de los modelos no se distribuyen aquí.

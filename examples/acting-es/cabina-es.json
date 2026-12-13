@@ -1,0 +1,22 @@
+[
+  {
+    "start": 0,
+    "text": "¡Qué dices, hombre! ¡Yo no tengo miedo!",
+    "instruct": "Habla en castellano peninsular de Madrid, español de España. Actor joven de doblaje español de una película de animación, tono muy chulo, de sobra confiado. Exagera el énfasis en «yo». Sonríe al terminar. Deja una pausa entre ambas frases."
+  },
+  {
+    "start": 7,
+    "text": "Silencio, por favor… Yo no tengo miedo.",
+    "instruct": "Castilian Spanish as spoken in Madrid, Spain. A 24-year-old man. You are hiding from a sleeping lion, whisper directly into the microphone, very quiet airy, true unvoiced whisper, especially the last sentence. Slow intimate hushed whisper."
+  },
+  {
+    "start": 14,
+    "text": "¿Qué dices? Yo… no tengo miedo.",
+    "instruct": "En español peninsular de Madrid, chico joven, con un miedo terrible. La voz rota, un poco de aire, como a punto de llorar. Haz una pausa larga después de «yo», casi un segundo. Te tiemblan las palabras de pánico."
+  },
+  {
+    "start": 22,
+    "text": "Vale… ¿y por dónde se sale de aquí?",
+    "instruct": "En castellano peninsular con el acento de un chaval de Madrid. Actor de doblaje, tono muy cómico. Tras una breve pausa atropellas las palabras y preguntas deprisa y con urgencia. Estás deseando salir de ahí."
+  }
+]

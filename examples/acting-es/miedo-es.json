@@ -1,0 +1,37 @@
+[
+  {
+    "start": 0,
+    "text": "¡Yo no tengo miedo!",
+    "instruct": "Actor de doblaje de Madrid. Castellano peninsular de España, la ye de «yo» suave como en «ayer». Eres un centurión joven, fanfarrón, con una sonrisa de oreja a oreja. Dilo con mucha seguridad. Marca bien el yo y remata con fuerza."
+  },
+  {
+    "start": 6,
+    "text": "Yo no tengo miedo…",
+    "instruct": "Actor de doblaje madrileño, acento castellano de España. Susurra toda la frase al oído de tu amigo, sin voz, solo aire y complicidad, muy bajito, para no despertar al león. Se distingue cada sílaba."
+  },
+  {
+    "start": 13,
+    "text": "Yo… no tengo miedo.",
+    "instruct": "Actor de doblaje español de Madrid. Estás muerto de miedo. La voz se te quiebra al decir «yo». Tras una pausa larga se te escapa el resto temblando, casi llorando. Es una escena cómica de dibujos animados."
+  },
+  {
+    "start": 22,
+    "text": "Vale… ¿y por dónde se sale de aquí?",
+    "instruct": "Joven de Madrid muy nervioso, castellano de España. 'Vale' con resignación, luego pregunta muy rápido, sube el tono con pánico y ganas de salir corriendo."
+  },
+  {
+    "start": 30,
+    "text": "¡Por supuesto! ¡Yo no tengo miedo!",
+    "instruct": "Young male voice actor recording a comedy in Madrid in European Spanish, with clear central Castilian Spanish pronunciation. Confident, boasts loudly and proudly. Pause between sentences."
+  },
+  {
+    "start": 37,
+    "text": "Silencio. Yo no tengo miedo.",
+    "instruct": "Young man, a native of Madrid, Spain. A conspiratorial, extremely quiet, airy ASMR whisper. Completely unvoiced whisper from start to finish so the lion stays asleep. A beat between the two sentences."
+  },
+  {
+    "start": 44,
+    "text": "¿El león? Yo… no tengo miedo…",
+    "instruct": "A young male voice actor from Madrid, European Spanish accent, the voice wavers in terror, he hesitates and squeaks in a high pitch almost crying. Slow with pauses, very expressive, as if trying to sound brave but terrified."
+  }
+]
