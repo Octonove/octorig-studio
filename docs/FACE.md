@@ -107,6 +107,57 @@ Passing a WAV directly to `face` uses its amplitude. Audio stays separate.
 Use one of these optional local engines with a new output directory.
 Keep the speech isolated from music and effects.
 
+### Direct a local voice
+
+For expressive dialogue, use the optional
+[Qwen3-TTS 1.7B CustomVoice model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)
+and [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync).
+Keep the core install lightweight by using a separate Python environment.
+Install a matching pair of [PyTorch and torchaudio](https://pytorch.org/get-started/locally/)
+for your hardware, then run `python -m pip install -e ".[voice]"` from the repository root.
+Download the complete CustomVoice folder, including its `speech_tokenizer` subfolder,
+before going offline. Replace the model folder and executable paths below.
+No voice cloning, cloud API, or automatic weight download is needed.
+
+```console
+python -m octorig speech --qwen "models/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Ryan --language English --text "Best of three?" --instruct "Sheepish, out of breath, asking for another chance." --seed 13 --output jobs/rematch
+```
+
+For a scene, save a UTF-8 JSON list as `lines.json`. Each start is in seconds
+from frame zero. Direct the actor separately for each line.
+
+```json
+[
+  {"start": 0.56, "text": "This whole arena… for a training dummy?", "instruct": "Genuinely amazed, then amused."},
+  {"start": 4.08, "text": "Ha! This'll be quick.", "instruct": "Short chuckle, playful and cocky."},
+  {"start": 10.2, "text": "Hey!", "instruct": "A startled yelp."},
+  {"start": 16.48, "text": "Okay…", "instruct": "Catching his breath."},
+  {"start": 17.98, "text": "Best two out of three?", "instruct": "Trying to save face."}
+]
+```
+
+```console
+python -m octorig speech --qwen "models/Qwen3-TTS-12Hz-1.7B-CustomVoice" --rhubarb "PATH_TO_RHUBARB" --speaker Ryan --language English --script lines.json --seed 37 --output jobs/scene
+```
+
+Choose an unused directory. Play `speech.wav` in sync from zero and use
+`cues.json` for [a GLB clip](#speech-on-a-glb-clip) or Blender. The audio ends
+after the last line. The total must fit in 120 seconds. If a line overlaps the
+next, OctoRig reports its end time. Shorten the line or move the next start
+and try again. A seed helps compare takes on the same setup. Always listen for
+added words and missed syllables before rendering. If you edit the audio,
+analyze the final dry recording again before adding music.
+
+With `--language English`, the recognizer uses the script with PocketSphinx.
+Other languages use phonetic analysis. Try `--language Spanish --speaker Aiden`
+with Spanish dialogue. The accent varies by voice. Ryan and automatic language
+detection are the defaults. We tested on Windows with Python 3.11, PyTorch
+2.7.0 (CUDA 12.8), an RTX 3090 and Rhubarb 1.14.0. CPU inference can be slow.
+The short film uses selected takes and hand-tuned mouth shapes. The example
+above is a starting point for your own character.
+
+### Piper and recorded audio
+
 **Spanish text.** Install `piper-tts` (tested with 1.4.1) in the Python
 environment running OctoRig. Choose a trusted voice that reports phoneme
 durations and put its .onnx.json configuration next to the model. The tested
@@ -161,6 +212,50 @@ expressions. Use X for rest, A for closed lips (m, b, p), B for narrow
 sounds, C and D for increasingly open vowels, E and F for rounded lips,
 G for lip against teeth and H for the l sound. A model with a fixed grin
 or tusks needs its own lip controls and a visual check at each closure.
+
+## Speech on a GLB clip
+
+Use a self-contained, uncompressed GLB with an animated body and a mesh
+node whose `mesh.extras.targetNames` identify its morphs. Use distinct
+names. The character artist supplies these shapes. A texture containing a
+painted mouth alone cannot articulate.
+
+```console
+python -m octorig lip-sync hero.glb --clip Greeting --profile mouth.json --cues jobs/spanish/cues.json --fps 30 --output jobs/greeting.glb
+```
+
+For a mesh node called Face, use the actual morph names in `mouth.json`.
+This sample covers the default labels and separates an /i/ from other
+B sounds when the timing file contains individual phones.
+
+```json
+{
+  "mesh": "Face",
+  "voice": {
+    "phones": {"i": "I"},
+    "poses": {
+      "X": {},
+      "A": {"expressions": {"Press": 1}},
+      "B": {"expressions": {"Open": 0.18}},
+      "C": {"expressions": {"Open": 0.42, "Wide": 0.5}},
+      "D": {"expressions": {"Open": 0.96}},
+      "E": {"expressions": {"Round": 0.85}},
+      "F": {"expressions": {"Round": 0.5}},
+      "G": {"expressions": {"Press": 0.46}},
+      "H": {"expressions": {"Open": 0.31}},
+      "I": {"expressions": {"Wide": 0.94}}
+    }
+  }
+}
+```
+
+An optional `voice.phones` entry matches a phone in `octorig.speech/1`
+exactly. Otherwise the cue label applies. Keep A for closures. Missing
+keys take their node or mesh defaults. Each authored frame adds
+expressions only. The command keeps joint channels intact, refuses a
+second weights track on that node and requires a fresh output path.
+Allow enough time for speech and the return to rest in the body clip.
+Play audio separately from time zero. Compress after baking.
 
 ## Custom cues
 

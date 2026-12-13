@@ -54,11 +54,21 @@ def _coarticulate(frames, labels, fps, rest):
     weights = np.maximum(0, 1 - np.abs(times) / np.where(times < 0, .060, .085))
     weights /= weights.sum()
     hold = np.array([label == 'A' for label in labels])
+    source = np.flatnonzero(hold)
+    span = round(.065 * fps)
 
     def blend(values, idle):
         padded = np.pad(values, (left, right), constant_values=idle)
         result = np.correlate(padded, weights, mode='valid')
-        result[hold] = np.asarray(values)[hold]
+        # Ease into brief contacts instead of snapping to them on the closure frame.
+        values = np.asarray(values)
+        for offset in range(1, span):
+            influence = 1 - offset / span
+            for direction in (-1, 1):
+                dest = source + direction * offset
+                ok = (dest >= 0) & (dest < len(result))
+                result[dest[ok]] += influence * (values[source[ok]] - result[dest[ok]])
+        result[hold] = values[hold]
         return result
 
     jaw = blend([_number(f['jaw_degrees'], 'jaw_degrees') for f in frames], rest['jaw_degrees'])
@@ -121,12 +131,17 @@ def voice_frames(source, fps, settings):
                 raise ValueError('Expected a rest pose for X')
             rest = {'jaw_degrees': _number(pause.get('jaw_degrees', closed), 'jaw_degrees'),
                     'expressions': _expressions(pause)}
+        phones = settings.get('phones', {}) if automatic else {}
+        if not isinstance(phones, dict):
+            raise ValueError('Expected a phone to pose mapping')
         for cue in cues:
             if not isinstance(cue, dict):
                 raise ValueError('Invalid mouth cue')
             start = _number(cue.get('start'), 'start')
             end = _number(cue.get('end'), 'end')
             value = _name(cue.get('value'), 'cue value')
+            if phones and 'phone' in cue:
+                value = _name(phones.get(_name(cue['phone'], 'phone'), value), 'phone pose')
             if not last <= start < end <= 120 or not isinstance(poses.get(value), dict):
                 raise ValueError('Overlapping, out-of-range or unmapped mouth cue: ' + value)
             first, stop = round(start * fps), round(end * fps)

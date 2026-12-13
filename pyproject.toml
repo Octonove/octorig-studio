@@ -5,10 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "octorig-studio"
 version = "0.1.0"
-description = "Local GLB preparation, rigging, Blender animation and motion transfer"
+description = "Local GLB rigging, Blender animation, motion transfer, speech and lip sync"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3"]
 license = {text = "Multiple licenses; see LICENSE and THIRD_PARTY.md"}
+
+[project.optional-dependencies]
+voice = ["qwen-tts==0.1.1"]
 
 [project.scripts]
 octorig = "octorig.cli:main"

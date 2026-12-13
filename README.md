@@ -5,6 +5,19 @@ humanoid or prepare a static model from a tool such as Magnific for UniRig.
 Inspect the exported clips locally in your browser. The core workflow runs
 on your machine without an OctoRig account or a paid generation service.
 
+## Lucio takes on a training dummy
+
+[![Lucio smirks, jumps over a barrel and faces a spring-loaded training dummy. Open the full scene with English audio.](docs/media/lucio.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)
+
+**[Best of Three · English audio · 21 seconds · MP4](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)** · [Make a character speak locally](docs/FACE.md#direct-a-local-voice)
+
+Watch the moment Lucio says “Hey!” and the pause before he asks for a rematch.
+We reused the Brawliseum character and its movement clips. OctoRig sampled
+those clips and baked the facial performance. We directed Ryan in Qwen3-TTS
+on a local GPU, estimated mouth shapes with Rhubarb and adjusted them by hand
+for the close-ups. The choreography, mechanical opponent, lighting, cameras
+and final mix are specific to this scene. Blender rendered the 15 shots.
+
 ## Animate a rigged GLB
 
 ![Three views of a single orc waving, running in place and jumping](docs/media/orc-actions.gif)
@@ -81,6 +94,8 @@ Their models, textures and game code stay private.
   environment and checkpoints.
 - [Body animation](docs/BODY.md) with six editable humanoid actions or
   custom bone and pose profiles.
+- [Local voice direction](docs/FACE.md#direct-a-local-voice) with a preset speaker,
+  timed lines and per-line acting instructions. Optional Qwen3-TTS and Rhubarb.
 - [Facial controls](docs/FACE.md) with jaw landmarks, expression shapes,
   WAV-driven jaw motion and automatic mouth timing via optional local tools.
 - [Retargeting](docs/RETARGET.md) for identical skeletons or explicitly
@@ -92,12 +107,15 @@ Their models, textures and game code stay private.
 
 **Review before use.** Foot contact, finger placement, skin deformation and
 expressions need an artist's eye. The [speech command](docs/FACE.md#automatic-mouth-timing)
-uses Piper to time synthesized Spanish dialogue or Rhubarb to estimate shapes
-from a recording. To combine speech with footsteps and a hand gesture, apply
+uses Piper's phoneme durations or Rhubarb's estimates from a recording
+or a Qwen3-TTS take. To combine speech with footsteps and a hand gesture, apply
 the resulting cues to the Blender file with the `approach` action. It shifts
 weight between planted feet and swings the arms opposite the legs. Reuse
 sculpted mouth shapes and optionally trigger a blink during speech pauses.
 Adjust lip shapes and jaw angles for each character.
+If the character already has named morphs, [bake speech directly into a GLB
+clip](docs/FACE.md#speech-on-a-glb-clip) with `lip-sync`. The evaluator blends
+position morphs before skinning, including when a parent has zero scale.
 
 ## Install the Python tools
 

@@ -34,11 +34,23 @@ def main(argv=None):
     sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('inspect',help='Validate GLB structure, weights and clips');q.add_argument('asset');q.add_argument('--out')
     q=sub.add_parser('doctor',help='Check Blender, CUDA, software and hashes');q.add_argument('--runtime',required=True);q.add_argument('--out')
-    q=sub.add_parser('speech',help='Extract mouth cues from a WAV or synthesize aligned Spanish speech')
+    q=sub.add_parser('lip-sync',help='Add a timed expression track to a GLB body clip')
+    q.add_argument('asset')
+    for flag in ('clip', 'profile', 'cues', 'output'):
+        q.add_argument('--'+flag,required=True)
+    q.add_argument('--fps',type=int,default=30)
+    q=sub.add_parser('speech',help='Time mouth shapes for recorded or locally synthesized dialogue')
     mode=q.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--rhubarb',help='Path to Rhubarb Lip Sync')
+    mode.add_argument('--rhubarb',help='Rhubarb executable for recordings or Qwen3-TTS')
     mode.add_argument('--model',help='Local Piper model with phoneme durations')
-    q.add_argument('--text')
+    q.add_argument('--qwen',help='Local Qwen3-TTS 1.7B CustomVoice directory')
+    q.add_argument('--speaker',help='Preset voice, e.g. Ryan')
+    q.add_argument('--language',help='Language name, e.g. English or Spanish')
+    q.add_argument('--instruct',help='Acting direction for one line')
+    q.add_argument('--seed',type=int,help='Random seed for local Qwen synthesis')
+    lines=q.add_mutually_exclusive_group()
+    lines.add_argument('--text')
+    lines.add_argument('--script',help='JSON list with start, text and optional instruct per line')
     q.add_argument('--input')
     q.add_argument('--output',required=True)
     q=sub.add_parser('from-image',help='Experimental local image reconstruction (TripoSR, TripoSG, TRELLIS.2)')
@@ -79,6 +91,9 @@ def main(argv=None):
         if a.command=='doctor':
             from .unirig import doctor
             result=doctor(a.runtime)
+        elif a.command=='lip-sync':
+            from .performance import lip_sync
+            result=lip_sync(a)
         elif a.command=='speech':
             from .speech import speech
             result=speech(a)

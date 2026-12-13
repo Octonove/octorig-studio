@@ -25,6 +25,9 @@ The following components retain their own licenses and notices:
 - Speech timing optionally uses [Piper](https://github.com/OHF-Voice/piper1-gpl),
   [ONNX](https://onnx.ai/) and [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync).
   Install these separately and check the license of the voice you choose.
+- Optional local voice direction uses [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
+  and its separately downloaded [CustomVoice weights](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice).
+  The Lucio film uses the Ryan preset. See [media credits](MEDIA_LICENSE.md).
 - [NumPy](https://numpy.org/) and other runtime dependencies are installed
   separately and retain their own licenses.
 

@@ -1,7 +1,8 @@
 """Blender-independent glTF 2.0 reader and evaluator.
 
 Only self-contained GLB, triangle meshes and linear skinning are supported. This fails explicitly
-for Draco, morph targets and other data this evaluator cannot interpret.
+for Draco and other data this evaluator cannot interpret. Position morphs
+are applied in mesh space before skinning. Shading is not evaluated.
 """
 import json
 import math
@@ -120,18 +121,55 @@ class GLB:
         self._cache[index]=arr
         return arr
 
+    def add_floats(self, samples, kind, bounds=False):
+        data = np.asarray(samples, dtype='<f4').reshape(-1, WIDTH[kind])
+        if not len(data) or not np.isfinite(data).all():
+            raise AssetError('Expected finite samples')
+        if not isinstance(self.binary, bytearray):
+            self.binary = bytearray(self.binary)
+        self.binary.extend(bytes(-len(self.binary) % 4))
+        views = self.doc.setdefault('bufferViews', [])
+        views.append(dict(buffer=0, byteOffset=len(self.binary), byteLength=data.nbytes))
+        self.binary.extend(data.tobytes())
+        accessor = dict(bufferView=len(views)-1, componentType=5126, count=len(data), type=kind)
+        if bounds:
+            accessor.update(min=data.min(0).tolist(), max=data.max(0).tolist())
+        entries = self.doc.setdefault('accessors', [])
+        entries.append(accessor)
+        return len(entries)-1
+
+    def morph_weights(self, node):
+        n = self.nodes[node]
+        if 'mesh' not in n:
+            raise AssetError('Morph channel requires a mesh node')
+        mesh = self.doc['meshes'][n['mesh']]
+        counts = {len(p.get('targets', [])) for p in mesh['primitives']}
+        if len(counts) != 1:
+            raise AssetError('Inconsistent morph target counts')
+        count = counts.pop()
+        weights = np.asarray(n.get('weights', mesh.get('weights', np.zeros(count))), float)
+        if weights.shape != (count,) or not np.isfinite(weights).all():
+            raise AssetError('Invalid default morph weights')
+        return weights
+
     def duration(self,clip):
         if clip not in self.animations:raise AssetError('Clip does not exist: '+str(clip))
         return max((float(self.accessor(s['input'])[-1,0]) for s in self.animations[clip]['samplers']),default=0.)
 
-    def pose(self,clip=None,time=0.,surfaces=True):
+    def local_channels(self,clip=None,time=0.):
+        """Sample local TRS and keyed expressions, including bones with zero scale."""
         if clip is not None and clip not in self.animations:raise AssetError('Clip does not exist: '+str(clip))
         states=[{k:np.asarray(n.get(k,d),float) for k,d in [('translation',[0,0,0]),('rotation',[0,0,0,1]),('scale',[1,1,1])]} for n in self.nodes]
         if clip is not None:
             a=self.animations[clip]
             for ch in a['channels']:
                 sa=a['samplers'][ch['sampler']];ts=self.accessor(sa['input']).ravel();vs=self.accessor(sa['output']);target=ch['target'];path=target['path'];node=target['node']
-                if path not in ('translation','rotation','scale'):raise AssetError('Channel is not evaluated: '+path)
+                if path=='weights':
+                    count = len(self.morph_weights(node))
+                    if not count or vs.shape[1]!=1 or len(vs)%count or not np.isfinite(vs).all():
+                        raise AssetError('Invalid morph weight samples')
+                    vs = vs.reshape(-1,count)
+                elif path not in ('translation','rotation','scale'):raise AssetError('Channel is not evaluated: '+path)
                 if 'matrix' in self.nodes[node]:raise AssetError('Animated TRS on a static matrix')
                 if len(ts)==0 or not np.isfinite(ts).all() or np.any(np.diff(ts)<=0):raise AssetError('Times are non-finite or not increasing')
                 mode=sa.get('interpolation','LINEAR')
@@ -146,6 +184,10 @@ class GLB:
                     if path=='rotation':v=v/np.linalg.norm(v)
                 else:raise AssetError('Unknown interpolation: '+mode)
                 states[node][path]=v
+        return states
+
+    def pose(self,clip=None,time=0.,surfaces=True):
+        states=self.local_channels(clip,time)
         world={}
         def matrix(i):
             if i in world:return world[i]
@@ -162,10 +204,20 @@ class GLB:
             for i,n in enumerate(self.nodes):
                 if 'mesh' not in n:continue
                 mesh=self.doc['meshes'][n['mesh']]
-                if mesh.get('weights'):raise AssetError('Morph targets are not evaluated')
+                morph = states[i].get('weights')
+                if morph is None:
+                    morph = self.morph_weights(i)
                 for pi,pr in enumerate(mesh['primitives']):
-                    if pr.get('targets') or pr.get('mode',4)!=4:raise AssetError('Only triangles without morph targets are supported')
-                    attr=pr['attributes'];pos=self.accessor(attr['POSITION']);vh=np.column_stack((pos,np.ones(len(pos))))
+                    if pr.get('mode',4)!=4:raise AssetError('Only triangles are supported')
+                    attr=pr['attributes'];pos=self.accessor(attr['POSITION'])
+                    for amount, target in zip(morph, pr.get('targets', [])):
+                        if 'POSITION' in target:
+                            delta = self.accessor(target['POSITION'])
+                            if delta.shape != pos.shape or not np.isfinite(delta).all():
+                                raise AssetError('Invalid position morph')
+                            if amount:
+                                pos = pos + amount * delta
+                    vh=np.column_stack((pos,np.ones(len(pos))))
                     if 'skin' in n:
                         sk=self.doc['skins'][n['skin']];ib=self.accessor(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1) if 'inverseBindMatrices' in sk else np.tile(np.eye(4),(len(sk['joints']),1,1))
                         jm=np.asarray([matrix(k)@m for k,m in zip(sk['joints'],ib)]);vv=np.zeros((len(pos),4))
