@@ -215,7 +215,7 @@ detection are the defaults. We tested on Windows with Python 3.11, PyTorch
 The short film uses selected takes and hand-tuned mouth shapes. The example
 above is a starting point for your own character.
 
-For a worked Spanish example, try [three readings of the same line](../examples/acting-es/README.md). It includes per-line direction, a short audio edit and hand-adjusted mouth cues for comparison.
+For a worked Spanish example, try [three readings of the same line](../examples/acting-es/README.md). It includes per-line direction, a short audio edit and hand-adjusted mouth cues for comparison. [The director's track](../examples/acting-es/README.md#4-dale-al-director-una-voz-de-españa) uses a separate European Spanish Piper voice and a timed intercom effect.
 
 ### Piper and recorded audio
 

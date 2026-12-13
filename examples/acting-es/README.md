@@ -42,4 +42,27 @@ Prueba también [las marcas revisadas](cues.json) con el montaje de 8,5 segundos
 
 Para adaptar el ejercicio, cambia `text` e `instruct` en tu copia de `lines.json`. Mantén la voz y cambia una intención cada vez. Vuelve a obtener las marcas con tu nuevo audio. Para usar [una grabación propia](../../docs/FACE.md#piper-and-recorded-audio), pasa directamente al análisis de la pista de voz.
 
+## 4. Dale al director una voz de España
+
+Puedes hacer esta parte por separado. El director habla por el interfono mientras el personaje escucha con la boca cerrada. La pronunciación de la **c** de «Lucio» viene de la voz española que elegimos. El filtro solo cambia el sonido del interfono.
+
+Usa el [entorno de Piper de OctoRig](../../docs/FACE.md#piper-and-recorded-audio) con `onnx` y FFmpeg. Descarga [davefx medium (es_ES)](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/davefx/medium) y deja `es_ES-davefx-medium.onnx` y `es_ES-davefx-medium.onnx.json` juntos en `voices/`. La ficha actual de la voz pide Piper 1.5 o superior. En la prueba usamos `piper-tts` 1.4.1 con la adaptación de OctoRig para este modelo concreto.
+
+Desde la raíz del proyecto, genera los dos avisos en carpetas nuevas. Las exclamaciones dan más energía a «Eso es» y los puntos suspensivos dejan respirar al director antes de la indicación.
+
+```console
+python -m octorig speech --model voices/es_ES-davefx-medium.onnx --text "¡Muy bien, Lucio! Ahora… sin despertar al león." --output jobs/director-1
+python -m octorig speech --model voices/es_ES-davefx-medium.onnx --text "¡Eso es! Y ahora… como si se hubiera escapado." --output jobs/director-2
+```
+
+Escucha cada `speech.wav` antes de recortarlo. En nuestras tomas la primera **m** empieza a los 0,31 s y la **e** de «Eso» a los 0,22 s. Comprueba el primer sonido en cada `cues.json`. Si empieza antes del corte, reduce el valor de `atrim` para conservarlo.
+
+Este es el montaje del interfono. Recorta el silencio inicial, ajusta el ritmo sin cambiar el tono y coloca los avisos a 1,90 y 8,85 s desde el comienzo de la escena. El silencio entre ambos es intencionado.
+
+```console
+ffmpeg -n -i jobs/director-1/speech.wav -i jobs/director-2/speech.wav -filter_complex "[0:a]atrim=start=0.20,asetpts=PTS-STARTPTS,atempo=0.94,adelay=1900:all=1[a];[1:a]atrim=start=0.12,asetpts=PTS-STARTPTS,atempo=0.92,adelay=8850:all=1[b];[a][b]amix=inputs=2:normalize=0,highpass=f=194,lowpass=f=5410,equalizer=f=2300:t=q:w=1.2:g=1.5,aresample=48000[out]" -map "[out]" -c:a pcm_s16le jobs/director.wav
+```
+
+Coloca `jobs/director.wav` en una pista aparte desde el segundo cero. Para repetir el diálogo largo, coloca las tomas originales 1, 3 y 4 del personaje a 0,25, 6,75 y 14,25 s. Deja hueco para que termine cada aviso. Si cambias el texto, ajusta los retardos de `adelay` en milisegundos. Para animar la boca usa solo la voz aislada del personaje y vuelve a calcular las marcas de esa pista. Las marcas de 8,5 s del apartado 3 corresponden al montaje corto.
+
 Los dos archivos JSON de este ejemplo se ofrecen bajo la licencia MIT del repositorio. El personaje, las voces grabadas y los pesos de los modelos no se distribuyen aquí.
