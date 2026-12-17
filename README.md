@@ -76,10 +76,10 @@ are not the result of a one-click animation tool.
 
 ### Two characters from Brawliseum
 
-[![Ayame turns with a fan on the left as Balam leaps and lands on the right](docs/media/brawliseum-motion.gif)](https://invokard.com/tools/octorig)
+[![Ayame turns with a fan on the left as Balam leaps and lands on the right](docs/media/brawliseum-motion.gif)](https://nomteck.com/tools/octorig)
 
 Watch Ayame's wrists as she sweeps her fan, then Balam's knees as he lands.
-[Watch the full comparison with the orc and sound](https://invokard.com/tools/octorig).
+[Watch the full comparison with the orc and sound](https://nomteck.com/tools/octorig).
 
 The rigs and choreography come from Brawliseum. We used **OctoRig** to inspect
 each character's mesh, skeleton, skin weights and embedded animation clips.
