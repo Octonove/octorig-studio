@@ -14,7 +14,9 @@ python -m octorig talk hero.glb line.wav --text "We leave at dawn." --output res
 
 - **The whole body, standing.** Arms a little away from the torso, as in an
   A-pose. Animals stand on their four legs.
-- **A clear face.** Eyes open, mouth closed, looking to the front.
+- **A clear face.** Eyes open, mouth closed, looking to the front. OctoRig opens
+  the lips and models the gums, the teeth and the tongue. An animal opens along
+  the groove between its lips, so pick a model that has it sculpted.
 - **One `.glb` file.** One character, with its textures inside, up to 128 MB.
 
 It can have a skeleton or none. OctoRig reads the pose you see in the file and

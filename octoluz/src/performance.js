@@ -91,7 +91,7 @@ function mirada(io,anatomy,originales){
   }
   return ojos
 }
-export function fusionar(bytes,anatomy,originales,tiempo,cues,animo,report){
+export function fusionar(bytes,anatomy,originales,tiempo,cues,animo,report,campos){
   const io=abrirGLB(bytes),{doc,leer,atributo}=io,m=doc.meshes[0]
   const accion=doc.animations.find(c=>c.name==='actuacion'),cara=doc.animations.find(c=>c.name==='dialogo')
   verificar(accion&&cara&&doc.animations.length===2,'Se esperaba una acción corporal y un diálogo')
@@ -99,7 +99,7 @@ export function fusionar(bytes,anatomy,originales,tiempo,cues,animo,report){
   const nombres=m.extras.targetNames.slice(),n=nombres.length
   const valores=leer(sampler.output,'SCALAR'),instantes=leer(sampler.input,'SCALAR')
   verificar(valores.length===n*instantes.length&&instantes.length===tiempo.frames+1,'Duración facial inesperada')
-  const ojos=mirada(io,anatomy,originales),gesto=expresion(io,anatomy,cues,tiempo,animo)
+  const ojos=mirada(io,anatomy,originales),gesto=expresion(io,anatomy,cues,tiempo,animo,campos)
   const seguir=ojos.length&&report?direccionOcular(io,accion,anatomy,report):null
   let pesoMaximo=0,picoCierre=0,apertura=0,antes=0,despues=0,frameCierre=0,frameBoca=0
   const {fps,frames,inicioVoz,finVoz}=tiempo
@@ -200,10 +200,11 @@ export async function representar(entrada,wav,visemas,{height,up='+Y',front='+Z'
       const cambios=consulta&&!anatomy.oralOnly?orientar(anatomy,consulta,rig.report,adaptativo&&adaptarCara):null
       const local=marco(anatomy)
       function construir(ajusteFacial){
-      const cara=variable(local.transformar(mov.bytes),structuredClone(local.cara),{cues,fps:tiempo.fps,ajusteFacial:{...ajusteFacial,rescate:zona('ojos')&&adaptarCara,oral:zona('boca')&&adaptarCara}})
+      const cara=variable(local.transformar(mov.bytes),structuredClone(local.cara),{cues,fps:tiempo.fps,ajusteFacial:{...ajusteFacial,rescate:zona('ojos')&&adaptarCara,oral:zona('boca')&&adaptarCara,animal:cuatro}})
       const {doc}=abrirGLB(rig.bytes)
       const n=doc.accessors[doc.meshes[0].primitives[0].attributes.POSITION].count
-      const integrado=fusionar(cara.bytes,cara.report.anatomy,cara.report.gazeLimit??n,tiempo,cues,animo,report)
+      const integrado=fusionar(cara.bytes,cara.report.anatomy,cara.report.gazeLimit??n,tiempo,cues,animo,report,cara.report.campos)
+      delete cara.report.campos
       integrado.bytes=local.transformar(integrado.bytes,true)
       if(cara.report.superficies?.length){
         cara.report.anatomiaInicial=anatomy

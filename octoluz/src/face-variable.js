@@ -12,6 +12,7 @@ import {labios,construirBoca} from './oral-tejido.js'
 import {arcadas,abrirArcadas} from './arcadas.js'
 import {buscarCoronas,actuarCoronas} from './oral-coronas.js'
 import {mandibulaNativa} from './oral-natural.js'
+import {abrirHocico} from './boca-animal.js'
 import {contrasteIris} from './eye-skin.js'
 import {ajustarSuperficies} from './eye-pigmento.js'
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -200,6 +201,15 @@ export function variable(b,anatomy,{cues,fps,ajusteFacial={}}){
         continue
       }
     }
+    // Un hocico cerrado y sin dentadura propia se abre por el surco que ya separa sus labios.
+    const hocico=ajusteFacial.animal&&boca.kind==='lips'&&mouths.length===1&&boca.evidence?.semantic!=='lengua expuesta'&&
+      !arcadas({...datos,map:mapa},indices,boca)&&abrirHocico(datos,indices,{ojos:eyes,boca,mapa,apertura})
+    if(hocico){
+      indices=hocico.tri
+      existentes.set(boca,hocico)
+      cortes.push(hocico)
+      continue
+    }
     const signos=new Map(),res=separarLabios(datos,indices,boca,signos)
     indices=res.tri;cortes.push({signos,bordes:res.bordes})
   }
@@ -231,7 +241,7 @@ export function variable(b,anatomy,{cues,fps,ajusteFacial={}}){
     const arco=controls.length,lengua=arco+1
     controls.push('ArcoMandibula'+(j+1),(conjunto?.coronas?'CierreMandibula':'Lengua')+(j+1))
     formas.push(new Map(),new Map())
-    orales.set(j,{arco,lengua,nativa:conjunto?.coronas?actuarCoronas(datos,m,conjunto,apertura,j):conjunto?abrirArcadas(datos,m,conjunto,apertura,j):nativa?mandibulaNativa({...datos,map:mapa},indices,m,apertura,j):null})
+    orales.set(j,{arco,lengua,nativa:conjunto?.hocico?conjunto:conjunto?.coronas?actuarCoronas(datos,m,conjunto,apertura,j):conjunto?abrirArcadas(datos,m,conjunto,apertura,j):nativa?mandibulaNativa({...datos,map:mapa},indices,m,apertura,j):null})
   }
   verificar(pos.length*controls.length<=75000000,'Exceso de memoria después de la reconstrucción')
   const guardar=(j,i,d)=>{if(d.some(x=>Math.abs(x)>1e-10))formas[j].set(i,d)}
@@ -275,7 +285,11 @@ export function variable(b,anatomy,{cues,fps,ajusteFacial={}}){
   const interior={xyz:[],tri:[],color:[],pesos:[],juntas:[],norm:[],delta:controls.map(()=>new Map())}
   const oral=[],conexiones=[]
   for(const [j,canales] of orales){
-    if(canales.nativa){oral.push(canales.nativa.info);continue}
+    if(canales.nativa){
+      oral.push(canales.nativa.info)
+      for(const c of canales.nativa.interior?.(interior,{iA:2*j,iR:2*j+1,...canales})??[])conexiones.push(c)
+      continue
+    }
     const res=construirBoca({datos,bordes:cortes[j].bordes,m:mouths[j],formas,j,interior,...canales,apertura})
     res.info.control=revisarCostura(datos,cortes[j].bordes,mouths[j],formas,j,interior,res.info,canales.arco)
     oral.push(res.info)
@@ -324,7 +338,7 @@ export function variable(b,anatomy,{cues,fps,ajusteFacial={}}){
       attributes.WEIGHTS_0=campo(interior.pesos,'VEC4')
     }
     doc.materials??=[]
-    const material=doc.materials.push({name:'Interior oral',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.87}})-1
+    const material=doc.materials.push({name:'Interior oral',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:oral.some(o=>o.metodo==='hocico/1')?.42:.87}})-1
     m.primitives.push({attributes,material,...(oral.length?{extras:{octoluzOral:oral,anclajes:conexiones}}:{}),indices:atributo(new Uint32Array(interior.tri),'SCALAR',{target:34963}),
       targets:activos.map(i=>({POSITION:forma(interior.xyz.length/3,interior.delta[i])}))})
   }
@@ -348,7 +362,7 @@ export function variable(b,anatomy,{cues,fps,ajusteFacial={}}){
       const t=energia===undefined?a:clamp(.75*a+.25*energia*suave(a/.13)*(1-valores[k+1]))
       // En una boca corta respecto a las órbitas la rotación útil se
       // agota antes. Conservar ceros de cierre y límites de la cavidad.
-      const estrecha=oblicua&&eyes.length===2&&mouths[j].kind==='lips'&&
+      const estrecha=!existentes.get(mouths[j])?.hocico&&oblicua&&eyes.length===2&&mouths[j].kind==='lips'&&
         mouths[j].width<.56*Math.abs(eyes[0].center[0]-eyes[1].center[0])
       const abierta=estrecha?t+.66*t*(1-t)*suave(t/.24):t
       fila[2*j]=abierta
@@ -363,7 +377,7 @@ export function variable(b,anatomy,{cues,fps,ajusteFacial={}}){
   doc.animations.push(clip)
   const bytes=io.cerrar()
   return {bytes,report:{anatomy,controls:disponibles,omittedControls:omitidos,orbits,gazeLimit,refined:gazeLimit-original,nodo,clip:'dialogo',clips:doc.animations.map(c=>c.name),frames:tiempos.length,
-    oral,contraste,superficies,ajusteFacial:{apertura,radioOcular,margenOcular},oclusores:orbitas.oclusores?.size??0,
+    oral,campos:existentes.get(mouths[0])?.campos,contraste,superficies,ajusteFacial:{apertura,radioOcular,margenOcular},oclusores:orbitas.oclusores?.size??0,
     tissues:tejidos?.informe,duration:duracion,fps,bytes:bytes.length,energy:!!cues.energy,cuts:cortes.map(c=>c.bordes.length),affected:activos.map(i=>formas[i].size+interior.delta[i].size)}}
 }
 

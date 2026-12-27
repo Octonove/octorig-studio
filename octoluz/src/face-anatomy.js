@@ -79,7 +79,11 @@ export function refinar(datos,indices,regiones){
       else salida.push(a,b,c)
     }
   }
-  const compartidas=new Map()
+  // Una costura de UV repite la misma arista con otros vértices. Se parten todas las copias; si no, al
+  // mover la piel se abriría una grieta.
+  const compartidas=new Map(),lugares=new Set(),sitios=new Map(),lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v)
+  const lugar=i=>{const c=`${x(i)},${y(i)},${z(i)}`;if(!sitios.has(c))sitios.set(c,i);return sitios.get(c)}
+  const copia=(a,b)=>lugares.has(id(lugar(a),lugar(b)))
   for(let nivel=0;nivel<6;nivel++){
     const mapa=new Map()
     function marcar(a,b,max){
@@ -96,6 +100,12 @@ export function refinar(datos,indices,regiones){
       if(max<Infinity){marcar(a,b,max);marcar(b,c,max);marcar(c,a,max)}
     }
     if(!mapa.size)break
+    for(const k of mapa.keys()){
+      const a=Math.floor(k/base),b=k-a*base
+      lugares.add(id(lugar(a),lugar(b)))
+      for(const i of [a,b])[x(i),y(i),z(i)].forEach((v,k)=>{lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)})
+    }
+    for(let i=0;i<caras.length;i++){const a=caras[i],b=caras[i%3===2?i-2:i+1];if(copia(a,b))marcar(a,b,-1)}
     const nueva=[]
     partir(caras,mapa,nueva)
     caras=nueva
@@ -104,8 +114,15 @@ export function refinar(datos,indices,regiones){
   // Los vecinos fuera de los límites activos reciben la misma división
   // del borde compartido. Esos bordes quedan fuera de las máscaras de gesto.
   const borde=[]
+  const partida=(a,b)=>{
+    const clave=id(a,b)
+    if(!compartidas.has(clave)&&copia(a,b))compartidas.set(clave,medio(a,b))
+    return compartidas.has(clave)
+  }
+  const tocada=(a,b,c)=>[x,y,z].every((f,k)=>Math.max(f(a),f(b),f(c))>=lo[k]&&Math.min(f(a),f(b),f(c))<=hi[k])&&
+    [partida(a,b),partida(b,c),partida(c,a)].some(Boolean)
   function cerrarBorde(a,b,c,nivel){
-    if(nivel===6||!(compartidas.has(id(a,b))||compartidas.has(id(b,c))||compartidas.has(id(c,a)))){
+    if(nivel===6||!tocada(a,b,c)){
       borde.push(a,b,c);return
     }
     const sub=[]
@@ -115,7 +132,7 @@ export function refinar(datos,indices,regiones){
   let libre=0
   for(let i=0;i<f;i+=3){
     const a=fijos[i],b=fijos[i+1],c=fijos[i+2]
-    if(compartidas.has(id(a,b))||compartidas.has(id(b,c))||compartidas.has(id(c,a))){
+    if(tocada(a,b,c)){
       cerrarBorde(a,b,c,0)
     }else{fijos[libre++]=a;fijos[libre++]=b;fijos[libre++]=c}
   }

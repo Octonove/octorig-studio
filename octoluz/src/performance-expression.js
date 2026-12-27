@@ -8,9 +8,9 @@ export function intencion(cues,segundos){
 }
 // Expresiones locales en el espacio de la malla, antes del esqueleto.
 // Los labios se refieren al plano de la comisura de cada boca por separado.
-export function expresion(io,anatomia,cues,tiempo,animo){
+export function expresion(io,anatomia,cues,tiempo,animo,campos){
  const m=io.doc.meshes[0],p=m.primitives[0],pos=io.leer(p.attributes.POSITION,'VEC3')
- const formas=['Estirar','Labiodental','Sellado','Sonrisa','Ceja'].map(n=>({nombre:n,cambios:[]}))
+ const formas=['Estirar','Labiodental','Sellado','Sonrisa','Ceja'].map(n=>({nombre:n,cambios:campos?.[n]??[]}))
  const n=pos.length/3
  const factor=factoresTejido(m.extras?.octoluzTissues,n)
  for(const i of m.extras?.octoluzOclusion??[])factor[i]=0
@@ -28,7 +28,8 @@ export function expresion(io,anatomia,cues,tiempo,animo){
    const f=factor[i]
    if(f*(Math.abs(x)+Math.abs(y)+Math.abs(z))>1e-8)formas[k].cambios.push([i,[x*f,y*f,z*f]])
  }
- const labios=anatomia.mouths.filter(o=>o.kind!=='radial')
+ // El hocico abierto por su surco trae sus propios gestos.
+ const labios=campos?[]:anatomia.mouths.filter(o=>o.kind!=='radial')
  for(let i=0;i<n;i++){
    const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2]
    for(const a of labios){

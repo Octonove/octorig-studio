@@ -118,7 +118,8 @@ function pliegue(bytes,report,humano,denticion=false){
   return io.cerrar()
  }
  const sintetica=c.oral.some(x=>x.metodo==='arcadas/1')
- const factores={Apertura1:sintetica ? .39 :.57,Redondeo1:.15,Estirar:.13,Sonrisa:.08,Labiodental:.20,Sellado:.40,ArcoMandibula1:sintetica ? .20 :.36,Lengua1:.35,AtencionI:.51,AtencionD:.51,AtencionAlta:.42,AtencionBaja:.42}
+ // La boca abierta por su surco ya está medida para este hocico: solo se contienen los ojos.
+ const factores=c.oral.some(x=>x.metodo==='hocico/1')?{AtencionI:.51,AtencionD:.51,AtencionAlta:.42,AtencionBaja:.42}:{Apertura1:sintetica ? .39 :.57,Redondeo1:.15,Estirar:.13,Sonrisa:.08,Labiodental:.20,Sellado:.40,ArcoMandibula1:sintetica ? .20 :.36,Lengua1:.35,AtencionI:.51,AtencionD:.51,AtencionAlta:.42,AtencionBaja:.42}
  if(sintetica&&denticion){
   // Con la fila inferior presente, conservar recorrido y giro mandibular.
   Object.assign(factores,{Apertura1:.94,ArcoMandibula1:.88,Lengua1:.66})

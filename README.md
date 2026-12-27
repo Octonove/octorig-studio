@@ -4,9 +4,9 @@
 voice recording. One command returns a finished video and an animated GLB,
 on your own computer.
 
-[![A guitarist, an explorer, a mechanic and a jaguar introduce themselves, one line each. Open the video with sound.](docs/media/talk.gif)](https://github.com/user-attachments/assets/8511df6c-ba39-49c2-99a6-3b7e8620fb7c)
+[![A guitarist, an explorer, a mechanic and a jaguar introduce themselves, one line each. Open the video with sound.](docs/media/talk.gif)](https://github.com/user-attachments/assets/c46ccf7b-b7f1-4374-8a88-0fe0c1a0d56d)
 
-**[Watch it with sound](https://github.com/user-attachments/assets/8511df6c-ba39-49c2-99a6-3b7e8620fb7c)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
+**[Watch it with sound](https://github.com/user-attachments/assets/c46ccf7b-b7f1-4374-8a88-0fe0c1a0d56d)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
 
 ```console
 python -m octorig talk examples/talk/guitarist.glb examples/talk/line.mp3 --text "This morning I was a still model in a folder. Then somebody gave me a voice."
@@ -25,6 +25,11 @@ repository, so you can run it as soon as you install OctoRig.
 
 The lips follow the words and the sound of your recording. The character also
 blinks, looks around, moves its arms and shifts its weight.
+
+Most models come with the mouth closed and nothing behind it. OctoRig opens the
+lips and models the gums, the teeth and the tongue. On an animal it follows the
+line of the muzzle back to the cheeks, swings the jaw from its hinge and adds
+the fangs.
 
 Bring a standing character, rigged or static, on two legs or four. It can have
 several materials, long hair, a beard or a hat. The recording can last up to 26
