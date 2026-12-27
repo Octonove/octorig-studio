@@ -1,0 +1,19 @@
+.mesh-editor{border-bottom:1px solid var(--line);font-size:12px}
+.mesh-editor summary{cursor:pointer;color:var(--mint);padding:11px 14px;font-weight:600;letter-spacing:.15px}
+.mesh-editor[open] summary,.mesh-editor summary:hover{background:#1d302f}
+.mesh-editor .me-area{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:10px 12px 13px}
+.mesh-editor .me-grid,.mesh-editor .me-xyz,.mesh-editor .me-sector{display:grid;align-items:end;gap:6px;grid-template-columns:minmax(0,1fr)}
+.mesh-editor .me-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mesh-editor .me-xyz{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mesh-editor .me-sector{border-top:1px solid var(--line);padding-top:8px}
+.mesh-editor .me-field{display:grid;color:#adbdc5;font-size:11px;gap:3px}
+.mesh-editor .me-field input{color:var(--text);padding:5px}
+.mesh-editor .me-wide{grid-column:1/-1}
+.mesh-editor .me-info{color:var(--mint);font:11px/1.5 Consolas,monospace;white-space:pre-line;overflow-wrap:anywhere}
+.mesh-editor button{font-size:11.5px;line-height:1.2;padding:5px 3px;white-space:normal}
+.mesh-editor button[aria-pressed=true]{color:var(--mint);background:#253e3c;border-color:#487e75}
+.mesh-editor p{margin:0;color:var(--dim);font-size:11px;line-height:1.45}
+.mesh-editor>p{padding:10px 14px}
+.mesh-editor .me-tip{color:#c4cfd9}
+.mesh-editor strong{font-size:11px;font-weight:600;color:#c5d3dd}
+body:has(.mesh-editor[open] .me-area) #hint{display:none}

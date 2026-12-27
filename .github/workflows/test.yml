@@ -1,0 +1,60 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: octoluz/package-lock.json
+      - name: Install FFmpeg
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q ffmpeg ;;
+            macOS) brew install ffmpeg ;;
+            Windows) choco install ffmpeg -y --no-progress ;;
+          esac
+      - run: python -m pip install -e ".[vision]"
+      - run: npm ci --prefix octoluz --ignore-scripts
+      - name: Python tests
+        run: python -m unittest discover -s tests
+      - name: Engine tests
+        run: npm test --prefix octoluz
+      - name: Make the guitarist talk
+        shell: bash
+        run: |
+          python -m octorig talk examples/talk/guitarist.glb examples/talk/line.mp3 --text "This morning I was a still model in a folder. Then somebody gave me a voice." --no-video --output results
+          python -m octorig inspect results/guitarist-talk.glb
+      - name: Rig the guitarist
+        shell: bash
+        run: |
+          python -m octorig rig examples/talk/guitarist.glb --output results
+          python -m octorig inspect results/guitarist-rigged.glb

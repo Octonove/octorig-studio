@@ -1,0 +1,411 @@
+{
+  "format": "octoluz/1",
+  "title": "Cerámica · Pliegues",
+  "fps": 24,
+  "frames": 96,
+  "world": {
+    "color": "#361c33",
+    "exposure": 1.15,
+    "env": 0.36,
+    "fog": 0.053,
+    "tone": "ACES",
+    "bloom": 0.085
+  },
+  "camera": {
+    "position": [
+      3.2,
+      2.08,
+      5.8
+    ],
+    "target": [
+      0,
+      1.06,
+      0
+    ],
+    "fov": 28
+  },
+  "objects": [
+    {
+      "name": "Principal",
+      "visible": true,
+      "position": [
+        -3.4,
+        5,
+        4.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "key",
+      "type": "sun",
+      "color": "#ff9965",
+      "intensity": 4.6,
+      "shadow": true,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Relleno",
+      "visible": true,
+      "position": [
+        4.2,
+        2.3,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "fill",
+      "type": "sun",
+      "color": "#ad98fc",
+      "intensity": 1.7,
+      "shadow": false,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Contorno",
+      "visible": true,
+      "position": [
+        1.7,
+        3,
+        -4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "rim",
+      "type": "sun",
+      "color": "#ffc492",
+      "intensity": 4.8,
+      "shadow": false,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Pedestal",
+      "visible": true,
+      "position": [
+        0,
+        -0.125,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "plinth",
+      "type": "cylinder",
+      "params": {
+        "radius": 1.55,
+        "height": 0.25,
+        "segments": 96
+      },
+      "material": {
+        "color": "#393641",
+        "roughness": 0.36,
+        "metalness": 0.65,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Jarrón",
+      "visible": true,
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "ceramic",
+      "type": "lathe",
+      "params": {
+        "profile": [
+          [
+            0,
+            -1
+          ],
+          [
+            0.32,
+            -1
+          ],
+          [
+            0.38,
+            -0.97
+          ],
+          [
+            0.39,
+            -0.91
+          ],
+          [
+            0.41,
+            -0.88
+          ],
+          [
+            0.5,
+            -0.74
+          ],
+          [
+            0.61,
+            -0.51
+          ],
+          [
+            0.64,
+            -0.28
+          ],
+          [
+            0.62,
+            -0.09
+          ],
+          [
+            0.56,
+            0.07
+          ],
+          [
+            0.44,
+            0.26
+          ],
+          [
+            0.32,
+            0.39
+          ],
+          [
+            0.24,
+            0.51
+          ],
+          [
+            0.21,
+            0.66
+          ],
+          [
+            0.22,
+            0.82
+          ],
+          [
+            0.3,
+            0.96
+          ],
+          [
+            0.3,
+            1
+          ],
+          [
+            0.26,
+            1
+          ],
+          [
+            0.17,
+            0.82
+          ],
+          [
+            0.16,
+            0.65
+          ],
+          [
+            0.19,
+            0.47
+          ],
+          [
+            0.28,
+            0.34
+          ],
+          [
+            0.39,
+            0.19
+          ],
+          [
+            0.51,
+            0.02
+          ],
+          [
+            0.56,
+            -0.11
+          ],
+          [
+            0.58,
+            -0.26
+          ],
+          [
+            0.53,
+            -0.5
+          ],
+          [
+            0.43,
+            -0.71
+          ],
+          [
+            0.31,
+            -0.85
+          ],
+          [
+            0,
+            -0.85
+          ]
+        ],
+        "segments": 120
+      },
+      "modifiers": [
+        {
+          "type": "flute",
+          "amount": 0.105
+        },
+        {
+          "type": "twist",
+          "amount": 1.04
+        },
+        {
+          "type": "taper",
+          "amount": 0.07
+        }
+      ],
+      "material": {
+        "color": "#4eb5ad",
+        "roughness": 0.22,
+        "metalness": 0.28,
+        "emissive": "#000000",
+        "glow": 0
+      }
+    },
+    {
+      "name": "Labio de latón",
+      "visible": true,
+      "position": [
+        0,
+        1.992,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "laton",
+      "type": "torus",
+      "params": {
+        "radius": 0.307,
+        "tube": 0.021
+      },
+      "material": {
+        "color": "#ffc36c",
+        "roughness": 0.22,
+        "metalness": 0.91,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Fondo",
+      "visible": true,
+      "position": [
+        0,
+        -0.29,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "ground",
+      "type": "box",
+      "params": {
+        "width": 70,
+        "height": 0.07,
+        "depth": 70
+      },
+      "material": {
+        "color": "#261931",
+        "roughness": 0.36,
+        "metalness": 0.16,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    }
+  ],
+  "keys": [
+    {
+      "id": "ceramic",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "linear"
+    },
+    {
+      "id": "ceramic",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        360,
+        0
+      ],
+      "ease": "linear"
+    }
+  ]
+}

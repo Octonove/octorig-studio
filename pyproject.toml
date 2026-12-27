@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "octorig-studio"
-version = "0.1.0"
-description = "Local GLB rigging, Blender animation, motion transfer, speech and lip sync"
+version = "0.13.0"
+description = "Make 3D characters talk: a GLB and a recording in, a finished video and an animated GLB out"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3"]
 license = {text = "Multiple licenses; see LICENSE and THIRD_PARTY.md"}
 
 [project.optional-dependencies]
+vision = ["opencv-python-headless>=4.8,<5", "onnxruntime>=1.17,<2"]
 voice = ["qwen-tts==0.1.1"]
 
 [project.scripts]

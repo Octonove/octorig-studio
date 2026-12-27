@@ -1,0 +1,13 @@
+.ph-controls .ph-actions{display:flex;gap:4px;margin:9px 0;flex-wrap:wrap}
+.ph-controls button{font-size:12px;padding:5px 6px;flex:1}
+.ph-controls .group span{color:var(--mint);letter-spacing:0}
+.ph-controls .ph-row{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:4px;margin:7px 0;color:var(--dim);font-size:12px}
+.ph-controls .ph-trio{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ph-controls .ph-row :is(input,select){padding-inline:4px;color:var(--text)}
+.ph-controls .ph-trio input{border-bottom-color:#da8a78}
+.ph-controls .ph-trio input:nth-child(2){border-bottom-color:#89bc85}
+.ph-controls .ph-trio input:last-child{border-bottom-color:#7e9fd6}
+.ph-controls details{border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+.ph-controls summary{cursor:pointer;font-size:12px;color:var(--mint);padding:3px 0}
+.ph-controls .ph-collider{border-top:1px dashed #3d4952;margin:7px 0;padding-top:4px}
+.ph-controls p{font-size:12px;line-height:1.45;color:var(--dim)}

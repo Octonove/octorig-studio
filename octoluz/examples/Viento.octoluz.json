@@ -1,0 +1,356 @@
+{
+  "format": "octoluz/1",
+  "title": "Ensayo de viento",
+  "fps": 24,
+  "frames": 144,
+  "world": {
+    "color": "#102935",
+    "exposure": 1,
+    "env": 0.36,
+    "fog": 0.025,
+    "tone": "ACES",
+    "bloom": 0.2
+  },
+  "camera": {
+    "position": [
+      2.15,
+      2.4,
+      6.65
+    ],
+    "target": [
+      0,
+      1.32,
+      0
+    ],
+    "fov": 32
+  },
+  "objects": [
+    {
+      "name": "Principal",
+      "visible": true,
+      "position": [
+        -3.4,
+        5,
+        4.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "key",
+      "type": "sun",
+      "color": "#ffd8bb",
+      "intensity": 3.65,
+      "shadow": true,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Relleno",
+      "visible": true,
+      "position": [
+        4.2,
+        2.3,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "fill",
+      "type": "sun",
+      "color": "#8ad8ff",
+      "intensity": 1.05,
+      "shadow": false,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Contorno",
+      "visible": true,
+      "position": [
+        1.7,
+        3,
+        -4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "rim",
+      "type": "sun",
+      "color": "#7cfff4",
+      "intensity": 4.2,
+      "shadow": false,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "tarima",
+      "visible": true,
+      "position": [
+        0,
+        -0.12,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "tarima",
+      "type": "box",
+      "params": {
+        "width": 12,
+        "height": 0.24,
+        "depth": 12
+      },
+      "material": {
+        "color": "#152632",
+        "roughness": 0.36,
+        "metalness": 0.16,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "vara",
+      "visible": true,
+      "position": [
+        -0.46,
+        2.6,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "vara",
+      "type": "box",
+      "params": {
+        "width": 2.3,
+        "height": 0.06,
+        "depth": 0.06
+      },
+      "material": {
+        "color": "#efb888",
+        "roughness": 0.36,
+        "metalness": 0.8,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "bola",
+      "visible": true,
+      "position": [
+        -0.4,
+        1,
+        -0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "bola",
+      "type": "sphere",
+      "params": {
+        "radius": 0.55
+      },
+      "material": {
+        "color": "#df8251",
+        "roughness": 0.36,
+        "metalness": 0.58,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "soporte",
+      "visible": true,
+      "position": [
+        1.34,
+        2.24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "soporte",
+      "type": "sphere",
+      "params": {
+        "radius": 0.21
+      },
+      "material": {
+        "color": "#e4b782",
+        "roughness": 0.36,
+        "metalness": 0.75,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    }
+  ],
+  "keys": [
+    {
+      "id": "bola",
+      "channel": "position",
+      "frame": 0,
+      "value": [
+        -0.4,
+        1,
+        -0.28
+      ]
+    },
+    {
+      "id": "bola",
+      "channel": "position",
+      "frame": 72,
+      "value": [
+        -0.4,
+        1,
+        0.56
+      ]
+    },
+    {
+      "id": "bola",
+      "channel": "position",
+      "frame": 144,
+      "value": [
+        -0.4,
+        1,
+        -0.28
+      ]
+    }
+  ],
+  "physics": [
+    {
+      "type": "cloth",
+      "id": "seda",
+      "object": "vara",
+      "position": [
+        0,
+        -0.03,
+        0
+      ],
+      "width": 2.16,
+      "length": 2.25,
+      "columns": 18,
+      "rows": 18,
+      "wind": [
+        0.28,
+        0,
+        2.1
+      ],
+      "color": "#249eae",
+      "colliders": [
+        {
+          "object": "bola"
+        }
+      ]
+    },
+    {
+      "type": "hair",
+      "id": "borla",
+      "object": "soporte",
+      "position": [
+        0,
+        -0.16,
+        0
+      ],
+      "count": 48,
+      "spread": 0.125,
+      "length": 1.35,
+      "wind": [
+        1.8,
+        0,
+        0.8
+      ],
+      "color": "#f59f58"
+    },
+    {
+      "id": "ascuas",
+      "type": "particles",
+      "position": [
+        0,
+        0.12,
+        0
+      ],
+      "count": 95,
+      "spread": 2.4,
+      "velocity": [
+        0,
+        1.1,
+        0
+      ],
+      "wind": [
+        0.18,
+        0,
+        0
+      ],
+      "gravity": 0.14,
+      "life": 3.2,
+      "radius": 0.014,
+      "color": "#ff944b",
+      "glow": 3,
+      "seed": 27
+    }
+  ]
+}

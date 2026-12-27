@@ -1,0 +1,27 @@
+{
+  "name": "octoluz-studio",
+  "version": "0.34.0",
+  "description": "Motor de autoría 3D local dirigido por IA",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node studio.js",
+    "mcp": "node mcp.js",
+    "test": "node --test",
+    "check": "node scripts/check.js",
+    "test:ui": "node scripts/ui-check.js",
+    "test:mesh": "node scripts/ui-mesh-check.js",
+    "connect": "node scripts/connect.js",
+    "render": "node scripts/render.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0",
+    "zod": "4.6.7"
+  }
+}

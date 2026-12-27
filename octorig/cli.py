@@ -8,7 +8,12 @@ import wave
 from . import __version__
 from .glb import GLB,AssetError
 from .jobs import save_json,sha256,approve_skeleton
+from .motion_presets import ACTIONS
 from .quality import measure,compare
+
+def pixel(text):
+    x,y=map(int,text.split(','))
+    return x,y
 
 def run_blender(exe, script, arguments, out):
     from .unirig import environment
@@ -32,6 +37,27 @@ def main(argv=None):
     p=argparse.ArgumentParser(description='OctoRig Studio — local character workflow')
     p.add_argument('--version',action='version',version=__version__)
     sub=p.add_subparsers(dest='command',required=True)
+    library=str(Path.home()/'octorig')
+    q=sub.add_parser('talk',help='Make a character speak: a GLB and a recording in, a video and an animated GLB out')
+    q.add_argument('character',help='Character in a .glb file, rigged or static')
+    q.add_argument('voice',help='Recording of up to 26 seconds: wav, mp3, m4a, ogg, opus or flac')
+    q.add_argument('--text',required=True,help='The words spoken in the recording')
+    q.add_argument('--lang',choices=('en','es'),default='en',help='Language spoken')
+    q.add_argument('--output',default='.',help='Folder for the results')
+    q.add_argument('--height',type=float,help='Height in metres, 0.4 to 2.2')
+    q.add_argument('--mood',choices=('cheerful','calm','attentive'),help='Taken from the voice and the text by default')
+    q.add_argument('--no-video',action='store_true',help='Only the animated GLB')
+    q.add_argument('--face',nargs=3,type=pixel,metavar=('EYE','EYE','MOUTH'),help='Pixels of the eyes and the mouth, when the command asks for them')
+    q.add_argument('--home',default=library,help='Library of characters and takes')
+    q=sub.add_parser('rig',help='Give a static character a skeleton and six actions: a GLB in, an animated GLB out')
+    q.add_argument('character',help='Standing character on two legs, in a .glb file')
+    q.add_argument('--actions',nargs='+',choices=tuple(ACTIONS),help='All six by default')
+    q.add_argument('--output',default='.',help='Folder for the result')
+    q.add_argument('--height',type=float,help='Height in metres, 0.4 to 2.2')
+    q.add_argument('--home',default=library,help='Library of characters and takes')
+    q=sub.add_parser('studio',help='MCP server for your AI assistant: characters, voices and scenes')
+    q.add_argument('--home',default=library,help='Library of characters and takes')
+    q.add_argument('--all-tools',action='store_true',help='Offer every tool, including quadrupeds, dialogue and mesh editing')
     q=sub.add_parser('inspect',help='Validate GLB structure, weights and clips');q.add_argument('asset');q.add_argument('--out')
     q=sub.add_parser('doctor',help='Check Blender, CUDA, software and hashes');q.add_argument('--runtime',required=True);q.add_argument('--out')
     q=sub.add_parser('lip-sync',help='Add a timed expression track to a GLB body clip')
@@ -59,7 +85,6 @@ def main(argv=None):
     z=ph.add_parser('skeleton');z.add_argument('--runtime',required=True);z.add_argument('--input',required=True);z.add_argument('--job',required=True);z.add_argument('--seed',type=int,default=123);z.add_argument('--height',type=float,default=3.);z.add_argument('--rotate-z',type=float,default=0.)
     z=ph.add_parser('approve');z.add_argument('--job',required=True);z.add_argument('--sha256',required=True)
     z=ph.add_parser('skin');z.add_argument('--job',required=True)
-    from .motion_presets import ACTIONS
     def blender_command(name, help_text):
         command=sub.add_parser(name,help=help_text)
         for key in ('blender','input','output'):command.add_argument('--'+key,required=True)
@@ -83,12 +108,21 @@ def main(argv=None):
     q=sub.add_parser('compare',help='Measure A and B using the same contract');q.add_argument('--a',required=True);q.add_argument('--b',required=True);q.add_argument('--clips');q.add_argument('--profile');q.add_argument('--fps',type=int,default=60);q.add_argument('--out',required=True)
     a=p.parse_args(argv)
     try:
+        if a.command=='studio':
+            from .estudio import iniciar
+            return iniciar(a.home,a.all_tools)
         if a.command=='inspect':
             result=GLB(a.asset).validate();result['sha256']=sha256(a.asset)
             if a.out:save_json(a.out,result)
             print(json.dumps(result,ensure_ascii=False,indent=2))
             return 0 if result['valid'] else 2
-        if a.command=='doctor':
+        if a.command=='talk':
+            from .estudio import hablar
+            result=hablar(a)
+        elif a.command=='rig':
+            from .estudio import vestir
+            result=vestir(a)
+        elif a.command=='doctor':
             from .unirig import doctor
             result=doctor(a.runtime)
         elif a.command=='lip-sync':

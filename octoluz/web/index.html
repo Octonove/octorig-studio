@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OctoLuz · Estudio 3D</title>
+<link rel="icon" href="/web/logo.svg"><link rel="stylesheet" href="/web/studio.css">
+<link rel="stylesheet" href="/web/assistant.css">
+<link rel="stylesheet" href="/web/physics-ui.css">
+<link rel="stylesheet" href="/web/mesh-editor.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body>
+<header>
+  <div class="brand"><img src="/web/logo.svg" width="31" height="31" alt="">OctoLuz<span>0.5</span></div>
+  <button id="file" class="plain">Archivo <i data-i="down"></i></button>
+  <span class="sep"></span>
+  <button id="undo" class="plain" title="Deshacer · Ctrl Z"><i data-i="undo"></i></button>
+  <button id="redo" class="plain" title="Rehacer · Ctrl Y"><i data-i="redo"></i></button>
+  <div class="title"><input id="title" maxlength="80" aria-label="Título del proyecto"><small id="save"></small></div>
+  <button id="director" title="Dirección artística" aria-label="Dirección artística" aria-haspopup="dialog"><i data-i="focus"></i><span>Dirección</span></button>
+  <button id="connect" title="Conectar IA" aria-label="Conectar IA"><i data-i="link"></i><span>Conectar IA</span></button>
+  <button id="export" class="primary" title="Renderizar" aria-label="Renderizar"><i data-i="export"></i><span>Renderizar</span></button>
+</header>
+<aside id="left">
+  <div class="line heading">Escena <button id="add" title="Añadir objeto"><i data-i="plus"></i> Añadir</button></div>
+  <div id="tree"></div>
+  <div id="lightbox"><div class="heading">Iluminación</div><div id="moods"></div>
+  <button id="study" class="wide"><i data-i="grid"></i> Comparar luces</button>
+  <button id="meter" class="wide"><i data-i="sun"></i> Medir exposición</button></div>
+</aside>
+<main>
+  <div id="tools">
+    <div id="modes"></div><span class="sep"></span>
+    <button id="grid" class="plain" title="Cuadrícula"><i data-i="grid"></i></button>
+    <button id="skeleton" class="plain" title="Mostrar esqueleto"><i data-i="bone"></i></button>
+    <div class="spacer"></div>
+    <button class="plain" id="view"><i data-i="camera"></i> <span>Cámara</span></button>
+    <button class="plain" id="pin" title="Guardar este encuadre"><i data-i="pin"></i></button>
+    <button class="plain" id="expand" title="Ampliar visor · Tab"><i data-i="expand"></i></button>
+  </div>
+  <div id="viewport"><canvas id="canvas"></canvas>
+    <div id="info"></div><div id="hint">Arrastra para orbitar · Rueda para acercar</div>
+    <div id="compass"><b>X</b><b>Y</b><b>Z</b></div>
+    <div id="loading">Preparando el estudio…</div>
+  </div>
+</main>
+<aside id="right">
+  <nav><button data-tab="object">Objeto</button><button data-tab="rig">Rig</button><button data-tab="world">Mundo</button></nav>
+  <div id="inspector"></div>
+</aside>
+<section id="timeline">
+  <div id="transport">
+    <strong><i data-i="film"></i> Animación</strong>
+    <button id="voice" class="plain" title="Pista de voz">Voz</button>
+    <button id="start" class="plain" title="Inicio"><i data-i="first"></i></button>
+    <button id="prev" class="plain" title="Clave anterior"><i data-i="prev"></i></button>
+    <button id="play" title="Reproducir · Espacio"><i data-i="play"></i></button>
+    <button id="next" class="plain" title="Clave siguiente"><i data-i="next"></i></button>
+    <button id="end" class="plain" title="Fin"><i data-i="last"></i></button>
+    <div id="position"><input id="frame" aria-label="Fotograma" type="number" min="0"><span>/</span><input id="frames" aria-label="Duración en fotogramas" type="number" min="1" max="3600"></div>
+    <div class="spacer"></div>
+    <select id="ease" title="Interpolación al crear claves"><option value="smooth">Suave</option><option value="linear">Lineal</option><option value="step">Escalón</option></select>
+    <button id="insert" title="Crear clave · K"><i data-i="key"></i> Clave</button>
+    <label class="fps"><input id="fps" aria-label="FPS" type="number" min="1" max="120"> fps</label>
+  </div>
+  <div id="sheet"><div id="labels"></div><div id="ruler"></div></div>
+</section>
+<footer><span id="status">Local</span><span class="spacer"></span><span id="stats"></span><span class="sep"></span>WebGL 2</footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="line"><strong id="dialogTitle"></strong><button class="plain" id="close" title="Cerrar"><i data-i="close"></i></button></div><div id="body"></div></dialog>
+<input type="file" id="import" accept=".glb,.json" hidden>
+<div id="toast" hidden></div>
+<script type="module" src="/web/studio.js"></script>
+</body></html>
