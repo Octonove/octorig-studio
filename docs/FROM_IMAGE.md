@@ -2,7 +2,7 @@
 
 Use this for rough volumes and prototypes. A single view leaves the back,
 hands and hidden surfaces uncertain. If you have a finished character GLB,
-[start with that mesh](../README.md#starting-with-a-static-model). TRELLIS.2
+[start with that mesh](RIGGING.md). TRELLIS.2
 is opt-in through its own runtime. The animation commands never invoke it.
 
 The optional `from-image` command reconstructs one subject on your own machine.
@@ -178,7 +178,7 @@ are resolved against that file. Optional `dependencies` can be a path or an
 ordered list of extra Python package directories. The command checks the entire
 weights directory against the supplied manifest before loading any model.
 
-Open `mesh.glb` in the [local viewer](../README.md#view-a-glb-locally).
+Open `mesh.glb` in the [local viewer](RIGGING.md#check-a-glb).
 Check the silhouette from four sides, finger separation, shoulder clearance
 and connected components. The command reports the number of connected bodies,
 whether the surface is watertight and whether face winding is consistent.
@@ -186,7 +186,9 @@ Inspect every extra part before rigging. The mesh is never silently repaired.
 These checks alone cannot establish anatomical quality.
 TripoSR colours require a viewer with vertex colour support. TripoSG supplies
 geometry only. TRELLIS.2 embeds textures. All three produce static meshes. If the mesh
-is suitable, [configure UniRig](../README.md#configure-automatic-rigging) and
-pass it to `infer skeleton` with a **different job directory**. Review and
+is suitable and the character stands on two legs, [`octorig rig`](RIGGING.md)
+gives it a skeleton and six actions in seconds. For other bodies,
+[configure UniRig](RIGGING.md#predict-the-skeleton-with-unirig) and
+pass the mesh to `infer skeleton` with a **different job directory**. Review and
 approve that skeleton before skinning. Local logs, input paths and outputs
 belong in your private job folder.

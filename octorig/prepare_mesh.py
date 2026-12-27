@@ -19,7 +19,8 @@ if not .01<a.height<1000 or not math.isfinite(a.rotate_z):raise ValueError('Inva
 if output.with_suffix('.prepare.json').exists():raise ValueError('Preparation report already exists')
 if a.triangles is not None and a.triangles<4:raise ValueError('Expected at least four triangles')
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=str(source))
+# Join the vertices that glTF splits along texture seams. Simplifying them apart opens cracks.
+bpy.ops.import_scene.gltf(filepath=str(source),merge_vertices=True)
 meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
 if not meshes:raise ValueError('No meshes found')
 if any(o.type=='ARMATURE' for o in bpy.context.scene.objects):raise ValueError('A static source is required, not an already rigged character')

@@ -1,0 +1,1193 @@
+{
+  "format": "octoluz/1",
+  "title": "Faro · Saludo",
+  "fps": 24,
+  "frames": 96,
+  "world": {
+    "color": "#102935",
+    "exposure": 1,
+    "env": 0.36,
+    "fog": 0.053,
+    "tone": "ACES",
+    "bloom": 0.085
+  },
+  "camera": {
+    "position": [
+      2.78,
+      1.95,
+      6.35
+    ],
+    "target": [
+      0,
+      1.19,
+      0
+    ],
+    "fov": 32
+  },
+  "objects": [
+    {
+      "name": "Faro",
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "nova",
+      "type": "actor"
+    },
+    {
+      "name": "Plataforma",
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "base",
+      "type": "group"
+    },
+    {
+      "name": "Cubierta",
+      "visible": true,
+      "position": [
+        0,
+        -0.116,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "pod",
+      "type": "cylinder",
+      "parent": "base",
+      "params": {
+        "radius": 1.75,
+        "height": 0.23,
+        "segments": 96
+      },
+      "material": {
+        "color": "#293e49",
+        "roughness": 0.42,
+        "metalness": 0.5,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Zócalo",
+      "visible": true,
+      "position": [
+        0,
+        -0.251,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "deck",
+      "type": "cylinder",
+      "parent": "base",
+      "params": {
+        "radius": 1.82,
+        "height": 0.095,
+        "segments": 96
+      },
+      "material": {
+        "color": "#182330",
+        "roughness": 0.36,
+        "metalness": 0.54,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Línea de luz",
+      "visible": true,
+      "position": [
+        0,
+        -0.075,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "fiber",
+      "type": "torus",
+      "parent": "base",
+      "params": {
+        "radius": 1.748,
+        "tube": 0.016
+      },
+      "material": {
+        "color": "#52dcd2",
+        "roughness": 0.36,
+        "metalness": 0.68,
+        "emissive": "#52dcd2",
+        "glow": 2.1
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Bisel",
+      "visible": true,
+      "position": [
+        0,
+        -0.015,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "rimline",
+      "type": "torus",
+      "parent": "base",
+      "params": {
+        "radius": 1.742,
+        "tube": 0.018
+      },
+      "material": {
+        "color": "#8ba3ae",
+        "roughness": 0.36,
+        "metalness": 0.68,
+        "emissive": "#8ba3ae",
+        "glow": 0.03
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Órbita",
+      "visible": true,
+      "position": [
+        0,
+        0.002,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "guide",
+      "type": "torus",
+      "parent": "base",
+      "params": {
+        "radius": 1.51,
+        "tube": 0.007
+      },
+      "material": {
+        "color": "#92c4c6",
+        "roughness": 0.36,
+        "metalness": 0.68,
+        "emissive": "#92c4c6",
+        "glow": 0.21
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Señal",
+      "visible": true,
+      "position": [
+        0,
+        0.002,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "marker",
+      "type": "torus",
+      "parent": "base",
+      "params": {
+        "radius": 1.44,
+        "tube": 0.012
+      },
+      "material": {
+        "color": "#ef8547",
+        "roughness": 0.36,
+        "metalness": 0.68,
+        "emissive": "#ef8547",
+        "glow": 0.12
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Suelo",
+      "visible": true,
+      "position": [
+        0,
+        -0.36,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "floor",
+      "type": "box",
+      "params": {
+        "width": 80,
+        "height": 0.1,
+        "depth": 80
+      },
+      "material": {
+        "color": "#132834",
+        "roughness": 0.64,
+        "metalness": 0.35,
+        "emissive": "#000000",
+        "glow": 0
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Aro de plasma",
+      "visible": true,
+      "position": [
+        -1.42,
+        1.55,
+        -3.22
+      ],
+      "rotation": [
+        90,
+        24,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "aura",
+      "type": "torus",
+      "params": {
+        "radius": 1.98,
+        "tube": 0.022,
+        "segments": 96
+      },
+      "material": {
+        "color": "#94dad9",
+        "roughness": 0.36,
+        "metalness": 0.16,
+        "emissive": "#25e0dd",
+        "glow": 3.2
+      },
+      "modifiers": []
+    },
+    {
+      "name": "Contraluz",
+      "visible": true,
+      "position": [
+        -1.2,
+        1.7,
+        -2.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "back",
+      "type": "point",
+      "color": "#20dcc7",
+      "intensity": 4,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35,
+      "shadow": false
+    },
+    {
+      "name": "Principal",
+      "visible": true,
+      "position": [
+        -3.4,
+        5,
+        4.3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "key",
+      "type": "sun",
+      "color": "#ffd8bb",
+      "intensity": 3.65,
+      "shadow": true,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Relleno",
+      "visible": true,
+      "position": [
+        4.2,
+        2.3,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "fill",
+      "type": "sun",
+      "color": "#8ad8ff",
+      "intensity": 1.05,
+      "shadow": false,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    },
+    {
+      "name": "Contorno",
+      "visible": true,
+      "position": [
+        1.7,
+        3,
+        -4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "id": "rim",
+      "type": "sun",
+      "color": "#7cfff4",
+      "intensity": 4.2,
+      "shadow": false,
+      "target": [
+        0,
+        1,
+        0
+      ],
+      "angle": 35
+    }
+  ],
+  "keys": [
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoD",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 0,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 8,
+      "channel": "rotation",
+      "value": [
+        -13,
+        -4,
+        8
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 10,
+      "channel": "rotation",
+      "value": [
+        3,
+        -4,
+        -3
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 10,
+      "channel": "rotation",
+      "value": [
+        6,
+        9,
+        2
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 10,
+      "channel": "rotation",
+      "value": [
+        -20,
+        0,
+        5
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 13,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        -12
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 14,
+      "channel": "rotation",
+      "value": [
+        2,
+        27,
+        -16
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 18,
+      "channel": "rotation",
+      "value": [
+        1,
+        0,
+        76
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 18,
+      "channel": "rotation",
+      "value": [
+        -9,
+        0,
+        36
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 24,
+      "channel": "rotation",
+      "value": [
+        -5,
+        5,
+        6
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 24,
+      "channel": "rotation",
+      "value": [
+        -2,
+        13,
+        5
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoD",
+      "frame": 24,
+      "channel": "rotation",
+      "value": [
+        -13,
+        4,
+        -12
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 24,
+      "channel": "rotation",
+      "value": [
+        4,
+        1,
+        83
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 24,
+      "channel": "rotation",
+      "value": [
+        12,
+        0,
+        44
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 24,
+      "channel": "rotation",
+      "value": [
+        0,
+        59,
+        43
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 26,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        11
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 32,
+      "channel": "rotation",
+      "value": [
+        13,
+        0,
+        31
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 32,
+      "channel": "rotation",
+      "value": [
+        0,
+        52,
+        18
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 37,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        -5
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 39,
+      "channel": "rotation",
+      "value": [
+        4,
+        12,
+        2
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 40,
+      "channel": "rotation",
+      "value": [
+        12,
+        0,
+        44
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 40,
+      "channel": "rotation",
+      "value": [
+        0,
+        58,
+        44
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 46,
+      "channel": "rotation",
+      "value": [
+        -2,
+        7,
+        5
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 48,
+      "channel": "rotation",
+      "value": [
+        13,
+        0,
+        31
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 48,
+      "channel": "rotation",
+      "value": [
+        0,
+        52,
+        18
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 52,
+      "channel": "rotation",
+      "value": [
+        6,
+        3,
+        82
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 56,
+      "channel": "rotation",
+      "value": [
+        -2,
+        15,
+        6
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 56,
+      "channel": "rotation",
+      "value": [
+        12,
+        0,
+        44
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 56,
+      "channel": "rotation",
+      "value": [
+        0,
+        59,
+        44
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoD",
+      "frame": 58,
+      "channel": "rotation",
+      "value": [
+        -8,
+        2,
+        -9
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 60,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        7
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 64,
+      "channel": "rotation",
+      "value": [
+        -4,
+        4,
+        6
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 64,
+      "channel": "rotation",
+      "value": [
+        9,
+        0,
+        36
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 64,
+      "channel": "rotation",
+      "value": [
+        0,
+        53,
+        21
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 65,
+      "channel": "rotation",
+      "value": [
+        3,
+        0,
+        84
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 76,
+      "channel": "rotation",
+      "value": [
+        4,
+        10,
+        1
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 78,
+      "channel": "rotation",
+      "value": [
+        -21,
+        0,
+        18
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 78,
+      "channel": "rotation",
+      "value": [
+        0,
+        19,
+        10
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 82,
+      "channel": "rotation",
+      "value": [
+        3,
+        -3,
+        -2
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 82,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        -7
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 84,
+      "channel": "rotation",
+      "value": [
+        -15,
+        0,
+        6
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Torso",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Cabeza",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "Antena",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoD",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "BrazoI",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "CodoI",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "nova",
+      "bone": "ManoI",
+      "frame": 96,
+      "channel": "rotation",
+      "value": [
+        0,
+        0,
+        0
+      ],
+      "ease": "smooth"
+    },
+    {
+      "id": "camera",
+      "frame": 0,
+      "channel": "position",
+      "value": [
+        3.2,
+        2.4,
+        6.6
+      ]
+    },
+    {
+      "id": "camera",
+      "frame": 0,
+      "channel": "target",
+      "value": [
+        0,
+        1.15,
+        0
+      ]
+    },
+    {
+      "id": "camera",
+      "frame": 0,
+      "channel": "fov",
+      "value": 33
+    },
+    {
+      "id": "camera",
+      "frame": 48,
+      "channel": "position",
+      "value": [
+        2.1,
+        1.84,
+        5.6
+      ]
+    },
+    {
+      "id": "camera",
+      "frame": 48,
+      "channel": "target",
+      "value": [
+        0.1,
+        1.48,
+        0
+      ]
+    },
+    {
+      "id": "camera",
+      "frame": 48,
+      "channel": "fov",
+      "value": 30
+    },
+    {
+      "id": "camera",
+      "frame": 96,
+      "channel": "position",
+      "value": [
+        3.2,
+        2.4,
+        6.6
+      ]
+    },
+    {
+      "id": "camera",
+      "frame": 96,
+      "channel": "target",
+      "value": [
+        0,
+        1.15,
+        0
+      ]
+    },
+    {
+      "id": "camera",
+      "frame": 96,
+      "channel": "fov",
+      "value": 33
+    }
+  ]
+}
