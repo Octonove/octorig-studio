@@ -4,11 +4,13 @@
 voice recording. One command returns a finished video and an animated GLB,
 on your own computer.
 
-[![Lucio smirks, jumps over a barrel and faces a spring-loaded training dummy. Open the full scene with English audio.](docs/media/lucio.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)
+[![Watch the 40-second OctoRig Studio film with sound. Lucio, the orc and Anfitrión.](docs/media/showreel.jpg)](https://nomteck.com/tools/octorig#showreel)
 
-**[Watch Lucio with sound · 21 s](https://nomteck.com/tools/octorig#best-of-three) · [Horror shorts](https://nomteck.com/tools/octorig#suspense)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
+**[Watch with sound · 40 s](https://nomteck.com/art/octorig-showreel-40.mp4) · [Lucio · 21 s](#a-scene-directed-shot-by-shot) · [Horror shorts](https://nomteck.com/tools/octorig#suspense)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
 
-Lucio combines combat clips, a directed voice and facial animation in Blender. For a first talking shot, try the sample bundled with the repository.
+Watch Lucio land a jump, follow the squad in Sector 09, then listen for a change in the breathing in *Anfitrión*. The two horror shorts inspired OctoRig’s suspense tools. [Sector 09 credits](https://nomteck.com/art/sector09-credits.txt)
+
+For a first talking shot, try the sample bundled with the repository.
 
 ```console
 python -m octorig talk examples/talk/guitarist.glb examples/talk/line.mp3 --text "This morning I was a still model in a folder. Then somebody gave me a voice."
@@ -130,6 +132,8 @@ python -m octorig suspense actor.glb --reveal 4 --output first
 ```
 
 ## A scene directed shot by shot
+
+[![Lucio smirks, jumps over a barrel and faces a spring-loaded training dummy. Open the full scene with English audio.](docs/media/lucio.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)
 
 **[Best of Three · 21 seconds with sound](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)**
 uses the Blender tools: movement clips sampled from a game, a facial
