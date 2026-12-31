@@ -14,6 +14,20 @@ as rotations. The output is a new copy. Check contact and deformation.
 Verified with two 51-bone Brawliseum characters in Blender 5.2.2. Running and
 idle durations matched. Tests also cover rejection of different rest poses.
 
+## Sector 09
+
+[Watch the shot](media/sector-09.mp4). We fitted the operators to the
+same 38-joint rig as Lince, including separate controls for the carbine,
+magazine and slide. We ran the Blender transfer in same-rig mode at
+120 samples per second. All 38 joints matched. The output retained
+a 0.8 s run, a 2.4 s reload, a 2 s crouch and a 1.6 s aim.
+
+For the wide shot we timed the crouch to last 2.4 s. That fits exactly
+three strides through the run clip and one reload. The close-up isolates
+the magazine. In your own shot, check that it stays in the supporting
+hand until it locks into the weapon. Render at 30 fps by stepping through
+every fourth sample. The private game models are not part of this package.
+
 ## Mapped skeletons
 
 For compatible rigs with different proportions, use `--mapping` and review

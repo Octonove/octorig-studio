@@ -16,24 +16,6 @@ The four characters in the video are public domain models that came without a
 skeleton. Each one needed a single command like this. The guitarist is in the
 repository, so you can run it as soon as you install OctoRig.
 
-## Direct a reaction
-
-[![A backlit hand in Huésped, the guitarist reacting in OctoRig and a silhouette in Anfitrión](docs/media/suspense.jpg)](https://nomteck.com/tools/octorig#suspense)
-
-**[Watch the two shorts and the guitarist with sound](https://nomteck.com/tools/octorig#suspense)** · [Make the shot yourself](docs/SUSPENSE.md)
-
-Move the scare from second four to second six. The guitarist looks at his
-hand, holds his breath and flinches. One timing curve drives both the
-chest and the sound. Try it on the GLB from the command above.
-
-```console
-python -m octorig suspense guitarist-talk.glb --reveal 4 --output first
-```
-
-The two Blender shorts inspired the timing. The seven-second performance
-is the OctoRig result. Use `octorig_suspense` in your AI assistant or open
-the [editable Blender portrait](docs/SUSPENSE.md#build-the-blender-shot).
-
 ## What you get
 
 | File | What is inside |
@@ -107,20 +89,41 @@ mouth, the eyes or the walk when they can improve. It can also build a scene
 with objects, cameras and lights, and film it.
 [Set it up step by step](docs/TALK.md#from-an-ai-assistant)
 
-## Actions for a rigged character
+## Transfer movement across a squad
 
-[![The orc shifts his weight to wave, runs in place and lands a jump on a stone platform.](docs/media/orc-actions.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/orc-actions.mp4)
+[![Draco drops into a crouch, Lince runs and Quásar changes his magazine. Open the full clip for a closer look at the left hand.](docs/media/sector-09.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/sector-09.mp4)
 
-Add six actions to a rigged humanoid with Blender: idle, wave, run, jump,
-punch and approach. You get an editable `.blend` file and a GLB with one clip
-per action.
+**[Watch Sector 09 in 1080p](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/sector-09.mp4)** · [See the transfer settings](docs/RETARGET.md#sector-09) · [Watch in your browser](https://nomteck.com/tools/octorig#sector-09)
+
+Watch the left glove follow the magazine. The operator, the carbine and the
+magazine share one 38-joint skeleton. We transferred Lince’s actions
+with OctoRig, then assigned a different clip to each operator in Blender.
+The close-up shows the same reload on Lince.
+
+To do this with your own two files, use clip names from your source GLB.
+Both skeletons must match, including their rest poses.
 
 ```console
-python -m octorig animate --blender "BLENDER" --input hero.glb --actions idle wave run jump punch approach --output jobs/hero
+python -m octorig retarget --blender "BLENDER" --source actor.glb --target squad.glb --same-rig Carrera Recarga Agacharse --output jobs/squad
 ```
 
-[Check the skeleton it needs](docs/BODY.md) ·
-[Watch three actions at 30 fps](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/orc-actions.mp4)
+[Start with six built-in actions](docs/BODY.md) if you have a rig but no clips.
+
+## Direct a reaction
+
+[![Three frames from Anfitrión. A man raises his head and the light reveals the outline of his ribs. Open the vertical film with sound.](docs/media/suspense.jpg)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/anfitrion.mp4)
+
+**[Anfitrión · 27 seconds with sound](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/anfitrion.mp4)** · [Watch both original shorts](https://nomteck.com/tools/octorig#suspense) · [Direct a reaction in OctoRig](docs/SUSPENSE.md)
+
+Listen before the light comes up. The motion of his chest and the sound
+of each breath come from the same curve. The two Blender films, made with
+Claude Code, inspired the `suspense` command. It coordinates the eyes,
+fingers, posture and breath on your own rig. The creature design and
+transformation in the film were created separately.
+
+```console
+python -m octorig suspense actor.glb --reveal 4 --output first
+```
 
 ## A scene directed shot by shot
 

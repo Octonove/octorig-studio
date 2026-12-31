@@ -1,26 +1,22 @@
 # Direct a reaction with OctoRig
 
-[Watch the 7-second performance and the two films](https://nomteck.com/tools/octorig#suspense) · [Ver en español](https://nomteck.com/es/tools/octorig#suspense)
+[Anfitrión · 27 seconds with sound](media/anfitrion.mp4) · [Both films](https://nomteck.com/tools/octorig#suspense) · [Ver en español](https://nomteck.com/es/tools/octorig#suspense)
 
-The guitarist sees something in his palm. His eyes turn first, his breath
-stops, then his fingers curl from the little finger to the index. Listen for
-the difference between inhaling, holding and exhaling. The first flash is a
-hint. The second catches him off guard.
+The two films inspired the timing controls. Try changing just the reveal
+time on your own character. The pause in the breathing follows the new cue.
+Watch the eyes turn before the shoulders move.
 
-## Recreate the portrait
+## Direct your character
 
-[Install the checkout](../README.md#install) and run these from its root.
-Use an empty destination for each take. The bundled recording lets
-`talk` build facial controls. Only the new breath and impact effects are
-heard in the portrait.
+[Install the checkout](../README.md#install). Use the same input character
+for both takes. Replace `actor.glb` with the path to your own prepared GLB.
+Keep a separate empty destination for each take.
 
 ```console
-python -m octorig talk examples/talk/guitarist.glb examples/talk/line.mp3 --text "This morning I was a still model in a folder. Then somebody gave me a voice." --no-video --output actor
-python -m octorig suspense actor/guitarist-talk.glb --reveal 4 --output first
+python -m octorig suspense actor.glb --reveal 4 --output first
 python -m octorig inspect first/suspense.glb
 ```
 
-With a character already prepared by `octorig rig`, skip the first command.
 A body-only rig can turn its head and flex its fingers. Eye and jaw motion
 require the corresponding face shapes. Use a self-contained native OctoRig
 humanoid with a single skin and the standard 52 joints. An arbitrary rig
@@ -57,7 +53,7 @@ ffmpeg -n -framerate 24 -start_number 0 -i first/frames/shot-%04d.png -i first/b
 ### Try a second reading
 
 ```console
-python -m octorig suspense actor/guitarist-talk.glb --reveal 6 --intensity 0.55 --output second
+python -m octorig suspense actor.glb --reveal 6 --intensity 0.55 --output second
 ```
 
 Compare the two takes with the sound on. Reveal time is rounded to the
@@ -73,7 +69,7 @@ values at 2.5 and 4 seconds make a long, quiet hold.
 ```
 
 ```console
-python -m octorig suspense actor/guitarist-talk.glb --air air.json --output hold
+python -m octorig suspense actor.glb --air air.json --output hold
 ```
 
 You can also edit the `air` field in a copy of `timing.json` and supply
@@ -93,12 +89,12 @@ the hidden detail yourself. The command animates an existing shape.
 
 [Connect the local server](../README.md#use-it-from-an-ai-assistant), then try this.
 
-> Use the sample guitarist and the included line recording with octorig_talk.
-> Keep its GLB. Call octorig_suspense twice on that GLB, first with reveal
-> 4 and then with reveal 6 and intensity 0.55. Wait for job_status after
-> each job. Keep the GLB, WAV and timing JSON from both takes. Use the
-> Blender helper on separate folders with those files named suspense.glb,
-> breath.wav and timing.json. Check the hand and gaze at the first flash.
+> Use my prepared OctoRig character. Call octorig_suspense twice, first
+> with reveal 4 and then with reveal 6. Keep intensity the same for both.
+> Wait for job_status after each job. Keep the GLB, WAV and timing JSON
+> in separate folders. Use the Blender helper with the files named
+> suspense.glb, breath.wav and timing.json. Check the hand and gaze
+> at the first flash.
 
 The MCP fields are `character` (absolute GLB path), `reveal`, `intensity`,
 `morph` and `air` (the array). Only the character is required.
@@ -108,8 +104,7 @@ The MCP fields are `character` (absolute GLB path), `reveal`, `intensity`,
 *Huésped* and *Anfitrión* are original Blender shorts scripted with Claude
 Code. They predate this command. The first informed the staggered finger
 response, the second the shared breath curve. Separate Codex experiments
-informed the timing of the gaze before the torso turns. The guitarist is
-the reproducible OctoRig shot.
+informed the timing of the gaze before the torso turns.
 
 The [score](../octoluz/src/suspense.js) feeds the [existing body solver](../octoluz/src/motion.js).
 The solver handles the two feet, the arm reach and coupled fingers.

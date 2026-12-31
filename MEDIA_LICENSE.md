@@ -11,12 +11,13 @@ the facial shapes, the performances and the shots.
 
 You can share these three files to talk about OctoRig.
 
-## Suspense
+## Anfitrión and Sector 09
 
-The hand and silhouette in `docs/media/suspense.jpg` are stills from the
-original short films *Huésped* and *Anfitrión*. The films and their stills
-are © 2026 Octonove, all rights reserved, outside the software licenses.
-The centre frame shows the CC0 Grab3D guitarist credited above.
+The film `docs/media/anfitrion.mp4`, the stills in `docs/media/suspense.jpg`
+and the Sector 09 previews (`sector-09.gif` and `sector-09.mp4`) are
+© 2026 Octonove. All rights reserved. These are viewing examples outside
+the code licenses. The operators, their equipment and the source animation
+clips are private original assets from the Forja project.
 
 ## The orc and Brawliseum
 
