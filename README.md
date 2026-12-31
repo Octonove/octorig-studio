@@ -4,7 +4,7 @@
 voice recording. One command returns a finished video and an animated GLB,
 on your own computer.
 
-[![Watch the 40-second OctoRig Studio film with sound. Lucio, the orc and Anfitrión.](docs/media/showreel.jpg)](https://nomteck.com/tools/octorig#showreel)
+[![Watch the 40-second OctoRig Studio film with sound. Lucio jumps, two fighters clash and a hand glows red in the dark.](docs/media/showreel.gif)](https://nomteck.com/art/octorig-showreel-40.mp4)
 
 **[Watch with sound · 40 s](https://nomteck.com/art/octorig-showreel-40.mp4) · [Lucio · 21 s](#a-scene-directed-shot-by-shot) · [Horror shorts](https://nomteck.com/tools/octorig#suspense)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
 
