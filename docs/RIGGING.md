@@ -70,12 +70,9 @@ python -m http.server 5211 --bind 127.0.0.1 --directory viewer
 Go to `http://127.0.0.1:5211/` and choose a GLB, such as
 `examples/wave.glb`. The file stays in your browser.
 
-[![Ayame turns with a fan on the left as Balam leaps and lands on the right](media/brawliseum-motion.gif)](https://nomteck.com/tools/octorig)
+[![Rivals face off on the ice in Brawliseum](https://nomteck.com/art/brio-03-impacto-glaciar.webp)](https://nomteck.com/art/brio-v.mp4)
 
-This is how we check the characters of Brawliseum before each release.
-Ayame, 15,593 triangles and 27 clips, and Balam, 17,042 triangles and 27 clips,
-passed with their 51 bones each.
-[Watch both with sound](https://nomteck.com/tools/octorig)
+[Watch Brío V with sound](https://nomteck.com/art/brio-v.mp4). Eight fighters move across five arenas. Check the stance just before a strike, the hand on the weapon and the feet as the character lands.
 
 ## Predict the skeleton with UniRig
 

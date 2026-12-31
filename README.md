@@ -4,17 +4,15 @@
 voice recording. One command returns a finished video and an animated GLB,
 on your own computer.
 
-[![A guitarist, an explorer, a mechanic and a jaguar introduce themselves, one line each. Open the video with sound.](docs/media/talk.gif)](https://github.com/user-attachments/assets/c46ccf7b-b7f1-4374-8a88-0fe0c1a0d56d)
+[![Lucio smirks, jumps over a barrel and faces a spring-loaded training dummy. Open the full scene with English audio.](docs/media/lucio.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)
 
-**[Watch it with sound](https://github.com/user-attachments/assets/c46ccf7b-b7f1-4374-8a88-0fe0c1a0d56d)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
+**[Watch Lucio with sound · 21 s](https://nomteck.com/tools/octorig#best-of-three) · [Horror shorts](https://nomteck.com/tools/octorig#suspense)** · [Install](#install) · [Guide](docs/TALK.md) · [Use it from an AI assistant](#use-it-from-an-ai-assistant)
+
+Lucio combines combat clips, a directed voice and facial animation in Blender. For a first talking shot, try the sample bundled with the repository.
 
 ```console
 python -m octorig talk examples/talk/guitarist.glb examples/talk/line.mp3 --text "This morning I was a still model in a folder. Then somebody gave me a voice."
 ```
-
-The four characters in the video are public domain models that came without a
-skeleton. Each one needed a single command like this. The guitarist is in the
-repository, so you can run it as soon as you install OctoRig.
 
 ## What you get
 
@@ -95,6 +93,12 @@ with objects, cameras and lights, and film it.
 
 **[Watch Sector 09 in 1080p](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/sector-09.mp4)** · [See the transfer settings](docs/RETARGET.md#sector-09) · [Watch in your browser](https://nomteck.com/tools/octorig#sector-09)
 
+[![Two squads meet at Vado del Fresno](https://nomteck.com/art/d34-sector-09-01-vado.webp)](https://nomteck.com/games#sector-09)
+
+[**Sector 09 · Doctrina 34 · 34 seconds in Godot**](https://nomteck.com/art/doctrina-34.mp4) · [Model and motion credits](https://nomteck.com/art/sector09-credits.txt)
+
+The first clip isolates the animation on the rig. The match shows it in context, with terrain, cover and two squads of eight.
+
 Watch the left glove follow the magazine. The operator, the carbine and the
 magazine share one 38-joint skeleton. We transferred Lince’s actions
 with OctoRig, then assigned a different clip to each operator in Blender.
@@ -127,12 +131,12 @@ python -m octorig suspense actor.glb --reveal 4 --output first
 
 ## A scene directed shot by shot
 
-[![Lucio smirks, jumps over a barrel and faces a spring-loaded training dummy. Open the full scene with English audio.](docs/media/lucio.gif)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)
-
 **[Best of Three · 21 seconds with sound](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/lucio.mp4)**
 uses the Blender tools: movement clips sampled from a game, a facial
 performance baked over them and a voice directed line by line on a local GPU.
 [See how the voice and the face were made](docs/FACE.md#direct-a-local-voice)
+
+[Watch Brawliseum in five arenas](https://nomteck.com/art/brio-v.mp4) · [See the orc’s jaw in close-up](https://nomteck.com/art/grito.mp4)
 
 ## Choose where to start
 
