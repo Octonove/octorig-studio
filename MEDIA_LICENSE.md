@@ -11,6 +11,13 @@ the facial shapes, the performances and the shots.
 
 You can share these three files to talk about OctoRig.
 
+## Suspense
+
+The hand and silhouette in `docs/media/suspense.jpg` are stills from the
+original short films *Huésped* and *Anfitrión*. The films and their stills
+are © 2026 Octonove, all rights reserved, outside the software licenses.
+The centre frame shows the CC0 Grab3D guitarist credited above.
+
 ## The orc and Brawliseum
 
 The orc and Brawliseum previews in `docs/media/` are © 2026 Octonove. All

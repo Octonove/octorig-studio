@@ -36,6 +36,10 @@ export function sala(wav,{fps,frames,habla,apoyos},duracion){
   sala+=.23*(x-sala)
   s[i]+=(aire*.054+sala*fuego)*Math.min(1,i/420,(n-i)/4500)+voz[i]
  }
+ return mezclarSala(s,hz)
+}
+export function mezclarSala(s,hz){
+ const n=s.length
  const out=Buffer.alloc(44+2*n)
  out.write('RIFF');out.writeUInt32LE(out.length-8,4);out.write('WAVEfmt ',8);out.writeUInt32LE(16,16)
  out.writeUInt16LE(1,20);out.writeUInt16LE(1,22);out.writeUInt32LE(hz,24);out.writeUInt32LE(hz*2,28)

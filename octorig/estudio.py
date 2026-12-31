@@ -69,6 +69,32 @@ def vestir(a):
     return entregar(toma, carpeta_salida(a) / (Path(a.character).stem + '-rigged'))
 
 
+def suspense(a):
+    """Keep the original actions. Every take gets its own directory."""
+    if not 3 <= a.reveal <= 12 or not .1 <= a.intensity <= 1:
+        raise ValueError('Expected reveal in [3,12] and intensity in [0.1,1]')
+    out = Path(a.output).absolute()
+    if out.exists() or out.is_symlink():
+        raise ValueError('A new destination is required')
+    request = dict(character=str(Path(a.character).resolve()), reveal=a.reveal, intensity=a.intensity)
+    if a.air:
+        keys = json.loads(Path(a.air).read_text(encoding='utf-8-sig'))
+        if isinstance(keys, dict):
+            keys = keys.get('air')
+        if not isinstance(keys, list):
+            raise ValueError('Expected an air array')
+        request['air'] = keys
+    if a.morph is not None:
+        request['morph'] = a.morph
+    code, take = encargar(preparar(a.home), 'octorig_suspense', request)
+    if code:
+        raise RuntimeError('Cannot direct this character. Check the rig and morph names above.')
+    out.mkdir(parents=True)
+    for key, name in [('glb','suspense.glb'), ('wav','breath.wav'), ('timing','timing.json')]:
+        take[key] = str(shutil.copyfile(take[key], out / name))
+    return take
+
+
 def hablar(a):
     """One character and one recording in, a video and a talking GLB out."""
     motor = node, carpeta_motor, entorno = preparar(a.home)

@@ -27,10 +27,10 @@ export function makeWriter({doc,bin}){
   function clip(name,times,tracks){
     const input=append(times,'SCALAR',{min:[0],max:[Math.fround(times.at(-1))]})
     const anim={name,channels:[],samplers:[]}
-    for(const {node,path,values} of tracks){
-      const size=path==='rotation'?4:3
+    for(const {node,path,values,width} of tracks){
+      const size=path==='weights'?width:path==='rotation'?4:3
       check(values.length===size*times.length,'Pista desalineada')
-      const output=append(values,size===3?'VEC3':'VEC4')
+      const output=append(values,path==='weights'?'SCALAR':size===3?'VEC3':'VEC4')
       const sampler=anim.samplers.push({input,output,interpolation:'LINEAR'})-1
       anim.channels.push({sampler,target:{node,path}})
     }

@@ -210,15 +210,15 @@ function pose(rig,m){
   })
   return targets
 }
-function bake(rig,name,fps,writer){
-  const steps=Math.round(durations[name]*fps)
+export function bake(rig,name,fps,writer,duration=durations[name],sample=t=>choreography(name,t),extra=()=>[]){
+  const steps=Math.round(duration*fps)
   const times=Array.from({length:steps+1},(_,i)=>i/fps)
   const root=rig.bones.Hips
   const rootTrack={node:root.node,path:'translation',values:[]}
   const tracks=Array.from(rig.joints.values(),joint=>({joint,node:joint.node,path:'rotation',values:[]}))
   let maxFootError=0,maxAngle=0,peakJoint,peakFrame
   for(const [frame,time] of times.entries()){
-    const targets=pose(rig,choreography(name,time*durations[name]/times.at(-1)))
+    const targets=pose(rig,sample(time*duration/times.at(-1)))
     rig.limbs.forEach((l,i)=>{maxFootError=Math.max(maxFootError,l.leg[2].p.distanceTo(targets[i]))})
     rootTrack.values.push(...root.p.toArray())
     for(const tr of tracks){
@@ -231,7 +231,7 @@ function bake(rig,name,fps,writer){
       tr.values.push(...q.toArray());tr.prev=q
     }
   }
-  writer.clip(name,times,[rootTrack,...tracks])
+  writer.clip(name,times,[rootTrack,...tracks,...extra(times)])
   return {name,duration:times.at(-1),samples:times.length,maxFootError,maxAngle,peakJoint,peakFrame}
 }
 export function animateBody(inputBuffer,{actions=actionNames,fps=30}={}){

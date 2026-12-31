@@ -3,6 +3,7 @@
 import {abrirGLB} from './face-glb.js'
 export const herramientas={
   octorig_talk:'Make a 3D character speak. Give it a character (.glb) and a voice recording, with the words that are spoken. Returns a finished video and the animated GLB, with a new skeleton, facial shapes and a clip. Works with rigged or static models. Takes one to three minutes, so poll job_status. If the face is not found, call octorig_observar, look at the picture and call octorig_talk again with guide.',
+  octorig_suspense:'Add a suspense take to an OctoRig 52-bone GLB. Returns GLB, synchronized WAV and JSON timing. Reveal in seconds (3 to 12), optional named morph and air curve [[seconds,volume 0-1],...]. Poll job_status.',
   octorig_rig:'Give a standing character on two legs a 52-bone skeleton and ready-made actions: idle, wave, run, jump, punch and approach. Returns a GLB with one clip per action, for a game or for Blender.',
   job_status:'Progress or result of the job started by octorig_talk, octorig_rig, octorig_corregir or cinema_render.',
   octorig_observar:'Front view of a character as a PNG, without predictions. Look at it and mark the pupils, left to right, and the mouth in pixels, to pass them as guide.',

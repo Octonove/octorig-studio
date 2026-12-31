@@ -43,7 +43,7 @@ test('acepta los WAV con datos del programa que los grabó',()=>{
   assert.deepEqual(cabeceraSimple(wav([['LIST',Buffer.from('INFOISFTLavf6')],['bext',Buffer.alloc(9)]],muestras)),simple)
   assert.deepEqual(cabeceraSimple(simple),simple)
 })
-test('de entrada se ofrecen doce herramientas, todas en inglés',async t=>{
+test('las herramientas iniciales se ofrecen en inglés',async t=>{
   const {c}=await servidor(t),{tools}=await c.listTools()
   assert.deepEqual(tools.map(x=>x.name).sort(),Object.keys(herramientas).sort())
   assert(JSON.stringify(tools).length<12000)
@@ -73,6 +73,13 @@ test('un personaje estático sale con esqueleto y acciones en un paso',async t=>
   assert.deepEqual([result.bones,result.clips],[52,['idle','run']])
   const {skins,animations}=abrirGLB(fs.readFileSync(result.glb)).doc
   assert.deepEqual([skins[0].name,...animations.map(a=>a.name)],['OctoRig','idle','run'])
+  const staged=await esperar('octorig_suspense',{character:result.glb,reveal:5})
+  assert.equal(staged.status,'done',JSON.stringify(staged))
+  assert.equal(staged.result.seconds,8)
+  const take=abrirGLB(fs.readFileSync(staged.result.glb)).doc
+  assert.deepEqual(take.animations.map(a=>a.name),['idle','run','suspense'])
+  assert.equal(JSON.parse(fs.readFileSync(staged.result.timing,'utf8')).frames.length,193)
+  assert.equal(fs.statSync(staged.result.wav).size,44+48000*8)
   assert.match((await esperar('octorig_rig',{character:character+'x'})).error,/^File not found: /)
 })
 test('el GLB que se entrega lleva nombres en inglés y ningún apunte interno',()=>{

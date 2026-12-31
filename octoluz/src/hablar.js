@@ -11,6 +11,7 @@ import {actuarToma,orden} from './performance-mcp.js'
 import {guia} from './guia-ia.js'
 import {rigBody} from './body.js'
 import {animateBody} from './motion.js'
+import {suspense} from './suspense.js'
 import {esCuadrupedo} from './quad.js'
 import {actionNames} from './octo.js'
 import {entregar,ingles} from './ingles.js'
@@ -49,7 +50,26 @@ export async function hablar({character,voice,text,lang,height,mood,guide,video=
   const glb=guardar(fs.readFileSync(path.join(assets,toma.file)),nombre+'-talk-'+toma.id.slice(0,8))
   return {video:toma.video,glb,clip:'talk',seconds:toma.frames/24,record:toma.id,character:file,warnings:[...new Set((toma.alertas??[]).map(ingles))]}
 }
+async function tension({character,...options}){
+  comprobar(character)
+  if(path.extname(character).toLowerCase()!=='.glb'||fs.statSync(character).size>134217728)
+    throw Error('Expected a self-contained GLB under 128 MiB')
+  const {glb,wav,timing,clip}=suspense(fs.readFileSync(character),options)
+  const base=path.join(renders,'suspense-'+randomUUID())
+  const files={glb:base+'.glb',wav:base+'.wav',timing:base+'.json'}
+  fs.writeFileSync(files.glb,glb,{flag:'wx'})
+  fs.writeFileSync(files.wav,wav,{flag:'wx'})
+  fs.writeFileSync(files.timing,JSON.stringify(timing,null,2),{flag:'wx'})
+  return {...files,clip:clip.name,seconds:timing.seconds,reveal:timing.reveal,
+    maxFootError:clip.maxFootError,maxJointStepDegrees:clip.maxAngle}
+}
+
 export function instalarHablar(tool,launch){
+  tool('octorig_suspense','',{
+    character:z.string().min(1),reveal:z.number().min(3).max(12).optional(),
+    intensity:z.number().min(.1).max(1).optional(),morph:z.string().min(1).max(120).optional(),
+    air:z.array(z.array(z.number()).length(2)).min(2).max(64).optional()
+  },args=>launch(()=>tension(args)))
   tool('octorig_talk','',{
     character:z.string().describe('Path to the character, a .glb file'),
     voice:z.string().describe('Path to the recording, up to 26 seconds: '+Object.keys(formatos).join(', ')),

@@ -55,6 +55,14 @@ def main(argv=None):
     q.add_argument('--output',default='.',help='Folder for the result')
     q.add_argument('--height',type=float,help='Height in metres, 0.4 to 2.2')
     q.add_argument('--home',default=library,help='Library of characters and takes')
+    q=sub.add_parser('suspense',help='Direct a silent reaction with synchronized breathing and a reveal')
+    q.add_argument('character',help='GLB with the native OctoRig skeleton')
+    q.add_argument('--reveal',type=float,default=4,help='Time of the reaction in seconds, 3 to 12')
+    q.add_argument('--intensity',type=float,default=1,help='Reaction strength, 0.1 to 1')
+    q.add_argument('--morph',help='Optional custom shape that opens during the reveal')
+    q.add_argument('--air',help='JSON file with [second,volume] pairs, or an edited timing.json')
+    q.add_argument('--home',default=library)
+    q.add_argument('--output',required=True,help='New folder for GLB, WAV and timing JSON')
     q=sub.add_parser('studio',help='MCP server for your AI assistant: characters, voices and scenes')
     q.add_argument('--home',default=library,help='Library of characters and takes')
     q.add_argument('--all-tools',action='store_true',help='Offer every tool, including quadrupeds, dialogue and mesh editing')
@@ -119,6 +127,9 @@ def main(argv=None):
         if a.command=='talk':
             from .estudio import hablar
             result=hablar(a)
+        elif a.command=='suspense':
+            from .estudio import suspense
+            result=suspense(a)
         elif a.command=='rig':
             from .estudio import vestir
             result=vestir(a)

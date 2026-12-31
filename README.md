@@ -16,6 +16,24 @@ The four characters in the video are public domain models that came without a
 skeleton. Each one needed a single command like this. The guitarist is in the
 repository, so you can run it as soon as you install OctoRig.
 
+## Direct a reaction
+
+[![A backlit hand in Huésped, the guitarist reacting in OctoRig and a silhouette in Anfitrión](docs/media/suspense.jpg)](https://nomteck.com/tools/octorig#suspense)
+
+**[Watch the two shorts and the guitarist with sound](https://nomteck.com/tools/octorig#suspense)** · [Make the shot yourself](docs/SUSPENSE.md)
+
+Move the scare from second four to second six. The guitarist looks at his
+hand, holds his breath and flinches. One timing curve drives both the
+chest and the sound. Try it on the GLB from the command above.
+
+```console
+python -m octorig suspense guitarist-talk.glb --reveal 4 --output first
+```
+
+The two Blender shorts inspired the timing. The seven-second performance
+is the OctoRig result. Use `octorig_suspense` in your AI assistant or open
+the [editable Blender portrait](docs/SUSPENSE.md#build-the-blender-shot).
+
 ## What you get
 
 | File | What is inside |
