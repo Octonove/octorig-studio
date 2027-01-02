@@ -1,6 +1,6 @@
 {
   "name": "octoluz-studio",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "description": "Motor de autoría 3D local dirigido por IA",
   "private": true,
   "type": "module",

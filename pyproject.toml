@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "octorig-studio"
-version = "0.13.1"
+version = "0.14.0"
 description = "Make 3D characters talk: a GLB and a recording in, a finished video and an animated GLB out"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3"]

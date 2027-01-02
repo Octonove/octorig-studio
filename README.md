@@ -115,6 +115,20 @@ python -m octorig retarget --blender "BLENDER" --source actor.glb --target squad
 
 [Start with six built-in actions](docs/BODY.md) if you have a rig but no clips.
 
+## Direct three characters on a moving deck
+
+[![A lookout lowers his binoculars, two sailors move at the alarm and brace for the wave](https://raw.githubusercontent.com/Octonove/deck-scenes/main/media/preview.gif)](https://raw.githubusercontent.com/Octonove/deck-scenes/main/media/watch.mp4)
+
+[Watch with sound · 12 s](https://raw.githubusercontent.com/Octonove/deck-scenes/main/media/watch.mp4) · [Change the timing or use a native GLB](docs/CREW.md) · [Open Deck Scenes](https://github.com/Octonove/deck-scenes)
+
+Run this from the installed repository to get the editable three-actor timeline.
+
+~~~console
+python -m octorig crew --sea 0.84 --alarm 3 --output watch
+~~~
+
+Both sailors hear the same bell. One moves 0.31 seconds before the other. The feet stay planted relative to the rolling deck, and the lookout grips the binoculars with both hands. The timeline includes five camera shots, scarf motion and sound cues. Deck Scenes renders the ship and the crew. You can also use the **octorig_crew** MCP tool or pass a native GLB to export a single role.
+
 ## Direct a reaction
 
 [![Three frames from Anfitrión. A man raises his head and the light reveals the outline of his ribs. Open the vertical film with sound.](docs/media/suspense.jpg)](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/anfitrion.mp4)

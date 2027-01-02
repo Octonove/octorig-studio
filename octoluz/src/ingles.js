@@ -2,12 +2,13 @@
 // Herramientas que se muestran de entrada y texto en inglés de lo que ve quien usa la tarea principal.
 import {abrirGLB} from './face-glb.js'
 export const herramientas={
-  octorig_talk:'Make a 3D character speak. Give it a character (.glb) and a voice recording, with the words that are spoken. Returns a finished video and the animated GLB, with a new skeleton, facial shapes and a clip. Works with rigged or static models. Takes one to three minutes, so poll job_status. If the face is not found, call octorig_observar, look at the picture and call octorig_talk again with guide.',
-  octorig_suspense:'Add a suspense take to an OctoRig 52-bone GLB. Returns GLB, synchronized WAV and JSON timing. Reveal in seconds (3 to 12), optional named morph and air curve [[seconds,volume 0-1],...]. Poll job_status.',
-  octorig_rig:'Give a standing character on two legs a 52-bone skeleton and ready-made actions: idle, wave, run, jump, punch and approach. Returns a GLB with one clip per action, for a game or for Blender.',
-  job_status:'Progress or result of the job started by octorig_talk, octorig_rig, octorig_corregir or cinema_render.',
-  octorig_observar:'Front view of a character as a PNG, without predictions. Look at it and mark the pupils, left to right, and the mouth in pixels, to pass them as guide.',
-  octorig_diagnosticar:'Check a finished take by its record id. Lists what to improve, the corrections already tried and the next step. With vistas it returns a contact sheet of the face.',
+  octorig_crew:'12s on a moving ship. Returns crew.json. Optional native GLB for one role and upper-body BVHs. Absolute paths.',
+  octorig_talk:'Static or rigged GLB + voice + transcript to video and GLB with rig, face shapes and clip. Poll job_status for 1-3 min. Face missing? Call octorig_observar and retry with guide.',
+  octorig_suspense:'52-bone OctoRig GLB to GLB, WAV and JSON. Reveal at 3-12s. Optional morph and air [[seconds,level 0-1],...]. Poll job_status.',
+  octorig_rig:'Rig a standing biped with 52 bones and GLB clips for idle, wave, run, jump, punch and approach.',
+  job_status:'Poll a background job for progress or results.',
+  octorig_observar:'Front PNG. Mark pupils left to right and mouth in pixels for guide.',
+  octorig_diagnosticar:'Review a take by record ID. Returns issues, fixes tried and next step. Set vistas for face contact sheet.',
   octorig_corregir:'Retry chosen areas of a take, such as boca, ojos, manos, marcha, piel or agarre, with the same voice and character. Says which of the two takes is better.',
   asset_list:'List the characters in the library with their clips, bones and facial shapes.',
   scene_help:'Scene format, with editing examples for objects, cameras, lights, curves and materials.',

@@ -55,6 +55,16 @@ def main(argv=None):
     q.add_argument('--output',default='.',help='Folder for the result')
     q.add_argument('--height',type=float,help='Height in metres, 0.4 to 2.2')
     q.add_argument('--home',default=library,help='Library of characters and takes')
+    q=sub.add_parser('crew',help='Direct three actors on a moving ship and optionally animate a native GLB')
+    q.add_argument('character',nargs='?',help='Optional native OctoRig GLB')
+    q.add_argument('--role',choices=['lookout','port','starboard'],default='lookout')
+    q.add_argument('--run-bvh',help='Run performance accents')
+    q.add_argument('--dodge-bvh',help='Evasion performance accents')
+    q.add_argument('--fps',type=int,default=24)
+    q.add_argument('--sea',type=float,default=.84,help='Deck movement from 0 to 1')
+    q.add_argument('--alarm',type=float,default=3,help='Alarm time, 2.6 to 3.5 seconds')
+    q.add_argument('--home',default=library)
+    q.add_argument('--output',required=True,help='New folder for crew.json and the optional GLB')
     q=sub.add_parser('suspense',help='Direct a silent reaction with synchronized breathing and a reveal')
     q.add_argument('character',help='GLB with the native OctoRig skeleton')
     q.add_argument('--reveal',type=float,default=4,help='Time of the reaction in seconds, 3 to 12')
@@ -127,6 +137,9 @@ def main(argv=None):
         if a.command=='talk':
             from .estudio import hablar
             result=hablar(a)
+        elif a.command=='crew':
+            from .estudio import tripulacion
+            result=tripulacion(a)
         elif a.command=='suspense':
             from .estudio import suspense
             result=suspense(a)

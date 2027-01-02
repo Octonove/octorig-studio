@@ -69,6 +69,27 @@ def vestir(a):
     return entregar(toma, carpeta_salida(a) / (Path(a.character).stem + '-rigged'))
 
 
+def tripulacion(a):
+    out = Path(a.output).absolute()
+    if out.exists() or out.is_symlink():
+        raise ValueError('A new destination is required')
+    if not (24 <= a.fps <= 60 and 0 <= a.sea <= 1 and 2.6 <= a.alarm <= 3.5):
+        raise ValueError('Expected 24–60 fps, sea 0–1 and alarm 2.6–3.5 seconds')
+    request = dict(role=a.role, alarm=a.alarm, sea=a.sea, fps=a.fps)
+    for name in ('character', 'run_bvh', 'dodge_bvh'):
+        value = getattr(a, name)
+        if value:
+            request[name] = str(Path(value).resolve(strict=True))
+    code, take = encargar(preparar(a.home), 'octorig_crew', request)
+    if code:
+        raise RuntimeError('Cannot direct this crew. Check the rig and BVH files.')
+    out.mkdir(parents=True)
+    for key, name in [('timing', 'crew.json'), ('glb', a.role + '.glb')]:
+        if key in take:
+            take[key] = str(shutil.copyfile(take[key], out / name))
+    return take
+
+
 def suspense(a):
     """Keep the original actions. Every take gets its own directory."""
     if not 3 <= a.reveal <= 12 or not .1 <= a.intensity <= 1:
