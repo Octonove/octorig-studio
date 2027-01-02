@@ -95,11 +95,11 @@ with objects, cameras and lights, and film it.
 
 **[Watch Sector 09 in 1080p](https://raw.githubusercontent.com/Octonove/octorig-studio/main/docs/media/sector-09.mp4)** · [See the transfer settings](docs/RETARGET.md#sector-09) · [Watch in your browser](https://nomteck.com/tools/octorig#sector-09)
 
-[![Two squads meet at Vado del Fresno](https://nomteck.com/art/d34-sector-09-01-vado.webp)](https://nomteck.com/games#sector-09)
+[![The squad passes a snow-covered building in Cumbre Norte. Watch the Umbral 37 footage in Godot.](https://nomteck.com/art/umbral-patrulla.webp)](https://nomteck.com/games#sector-09)
 
-[**Sector 09 · Doctrina 34 · 34 seconds in Godot**](https://nomteck.com/art/doctrina-34.mp4) · [Model and motion credits](https://nomteck.com/art/sector09-credits.txt)
+[**Sector 09 · Umbral 37 · 44 seconds in Godot**](https://nomteck.com/art/sector09-umbral37.mp4) · [Model and motion credits](https://nomteck.com/art/umbral37-credits.txt)
 
-The first clip isolates the animation on the rig. The match shows it in context, with terrain, cover and two squads of eight.
+The first clip isolates the animation on the rig. The second follows the squad across three maps. At 0:29, watch Azor pass the same crates in Bronce 36 and Umbral 37. Compare the way his foot meets the ground and how far the rifle moves during each stride.
 
 Watch the left glove follow the magazine. The operator, the carbine and the
 magazine share one 38-joint skeleton. We transferred Lince’s actions
